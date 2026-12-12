@@ -1,3 +1,4 @@
+import { version } from '../package.json';
 import { Privacy } from './Privacy';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -32,6 +33,7 @@ type View = keyof typeof tabs;
 type Theme = NonNullable<Preferences['theme']>;
 type Props = { db: StoragePort; bridge: DuolingoBridgePort };
 export function Dashboard({ db, bridge }: Props) {
+  const [pictures, setPictures] = useState(() => localStorage.getItem('dcs-pictures') !== 'off');
   const [view, setView] = useState<View>('Overview');
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [data, setData] = useState<Partition | null>(null);
@@ -236,11 +238,12 @@ export function Dashboard({ db, bridge }: Props) {
               <span>{t}</span>
             </button>
           ))}
+          <Privacy />
         </nav>
         <div className="rail-foot">
-          <Icon name="shield" size={28} />
+          <Icon name="pawn" size={28} />
           <div>
-            Stored locally
+            Stored locally <span className="version">v{version}</span>
             <small>
               <bdi>{account?.username ?? (account ? 'Account ' + account.accountId : '')}</bdi>
             </small>
@@ -250,10 +253,7 @@ export function Dashboard({ db, bridge }: Props) {
       <main>
         <header className="top">
           <div>
-            <div className="page-title">
-              <h1>{view}</h1>
-              <Privacy />
-            </div>
+            <h1>{view}</h1>
             {ready && data && <p>{total(stored)} stored</p>}
           </div>
           <div className="actions">
@@ -409,6 +409,24 @@ export function Dashboard({ db, bridge }: Props) {
                   <div className="actions">{controls}</div>
                 </section>
                 <section className="card settings">
+                  <h2>Profile pictures</h2>
+                  <label className="return-option">
+                    <input
+                      type="checkbox"
+                      checked={pictures}
+                      onChange={(e) => {
+                        setPictures(e.target.checked);
+                        localStorage.setItem('dcs-pictures', e.target.checked ? 'on' : 'off');
+                      }}
+                    />
+                    Show profile pictures
+                  </label>
+                  <p>
+                    Pictures load from Duolingo’s image hosts. Turn this off to use initials. Run
+                    Full Sync to restore missing pictures for older games.
+                  </p>
+                </section>
+                <section className="card settings">
                   <Transfer {...transfer} />
                 </section>
               </>
@@ -510,7 +528,7 @@ export function Dashboard({ db, bridge }: Props) {
                               View all
                             </button>
                           </div>
-                          <Games recent games={r.games} />
+                          <Games pictures={pictures} recent games={r.games} />
                         </section>
                       </>
                     )}
@@ -520,7 +538,7 @@ export function Dashboard({ db, bridge }: Props) {
                     {view === 'Fun Facts' && <Facts r={r} />}
                     {view === 'Games' && (
                       <section className="card">
-                        <Games key={JSON.stringify(filter)} games={r.games} />
+                        <Games pictures={pictures} key={JSON.stringify(filter)} games={r.games} />
                       </section>
                     )}
                     {Boolean(r.inferred || r.undated) && (

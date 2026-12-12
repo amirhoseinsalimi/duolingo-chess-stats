@@ -1,12 +1,13 @@
 {
   "name": "@dcs/shared",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "MIT",
   "type": "module",
   "private": true,
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/theme/duolingo-design-tokens.css",
+    "./urls":"./src/urls.ts",
     "./product": "./src/product.ts"
   },
   "dependencies": {

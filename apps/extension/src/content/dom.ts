@@ -57,6 +57,7 @@ export function readRows() {
       adaptive,
       opponentId,
       opponentName: name?.slice(0, 256),
+      avatarUrl: e.querySelector('img')?.src,
       outcome: result,
       opponentElo: elo ? parseInt(elo, 10) : null,
       matchId: e.dataset.matchId,

@@ -27,6 +27,7 @@ export function game(id: number, overrides: Partial<Match> = {}): Match {
   const base = normalizePage(page, '1', now).matches[1]!;
   return {
     ...base,
+    opponentAvatarUrl: null,
     matchId: 'game-' + id,
     playedAt: new Date(Date.UTC(2026, 2, 24 + id, 12)).toISOString(),
     playedAtPrecision: 'timestamp',

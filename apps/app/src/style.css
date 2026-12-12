@@ -160,7 +160,9 @@ nav button {
   margin: 0 6px 36px;
 }
 nav {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   gap: 8px;
 }
 nav button {
@@ -179,7 +181,7 @@ nav button[aria-current]:hover {
   border-color: var(--skyEdge);
 }
 .rail-foot {
-  margin-top: auto;
+  margin-top: 12px;
   padding: 20px 10px 0;
   border-top: var(--border);
   font-size: 15px;
@@ -798,7 +800,8 @@ main {
     border-top: var(--border);
   }
   nav {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
   }
   nav button {
@@ -1150,16 +1153,21 @@ select optgroup {
     margin-left: 8px;
   }
 }
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.page-title .privacy-trigger {
+.version {
   font-size: 12px;
-  min-height: 32px;
-  gap: 4px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+@media (min-width: 681px) {
+  .faq-trigger {
+    margin-top: auto;
+  }
+}
+@media (max-width: 380px) {
+  nav button {
+    font-size: 10px;
+    letter-spacing: -0.3px;
+  }
 }
 .faq {
   width: min(580px, 94%);

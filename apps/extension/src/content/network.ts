@@ -1,3 +1,4 @@
+import { isAvatar } from '@dcs/shared/urls';
 import type { Reason } from '@dcs/shared';
 
 interface Target {
@@ -63,6 +64,9 @@ export function project(target: Target, body: unknown) {
     const data: Record<string, unknown> = Object.fromEntries(
       fields.map((key) => [key, scalar(m[key])]),
     );
+    const picture = record(m.opponentAvatarInfo) ? m.opponentAvatarInfo.avatarUrl : null;
+    if (typeof picture === 'string' && picture.length <= 2048 && isAvatar(picture))
+      data.opponentAvatarInfo = { avatarUrl: picture };
     return data;
   });
   if (body.paginationToken != null && typeof body.paginationToken !== 'string') return drift;

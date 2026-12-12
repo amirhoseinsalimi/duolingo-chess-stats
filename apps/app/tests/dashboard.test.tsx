@@ -230,9 +230,9 @@ it('shows adaptive Elo separately from the Oscar bot name and numeric human rati
 it('explains sync and privacy before the first import and restores focus on Escape', async () => {
   show();
   await screen.findByText('Sync My Chess Matches');
-  const faq = button('Privacy FAQ');
+  const faq = button('FAQ');
   await user.click(faq);
-  const dialog = await screen.findByRole('dialog', { name: 'Privacy FAQ' });
+  const dialog = await screen.findByRole('dialog', { name: 'FAQ' });
   const disclosure = screen.getByText('Can you see my password or cookies?');
   await user.click(disclosure);
   expect(disclosure.closest('details')?.open).toBe(true);
@@ -240,4 +240,25 @@ it('explains sync and privacy before the first import and restores focus on Esca
   await user.keyboard('{Escape}');
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(document.activeElement).toBe(faq);
+});
+it('displays allowed pictures, supports initials and falls back on a failed image', async () => {
+  const avatar = 'https://d3gq3s1iyyx31w.cloudfront.net/avatar.png';
+  await db.save({ accountId: '1' }, [game(0, { opponentAvatarUrl: avatar })]);
+  show();
+  await screen.findByText('1 match stored');
+  const picture = () => document.querySelector<HTMLImageElement>('.game img');
+  expect(picture()?.src).toBe(avatar);
+  expect(picture()?.getAttribute('referrerpolicy')).toBe('no-referrer');
+  await user.click(button('Sync & Backup'));
+  await user.click(screen.getByLabelText('Show profile pictures'));
+  await user.click(button('Games'));
+  expect(picture()).toBeNull();
+  await user.click(button('Sync & Backup'));
+  await user.click(screen.getByLabelText('Show profile pictures'));
+  await user.click(button('Games'));
+  await act(async () => {
+    picture()?.dispatchEvent(new Event('error'));
+  });
+  expect(picture()).toBeNull();
+  expect(document.querySelector('.avatar')?.textContent).toBe('O');
 });

@@ -25,7 +25,13 @@ const reviewed: Record<string, string[]> = {
     'https://react.dev/errors/',
   ],
   'popup.js': schema,
-  'manifest.json': [site + '/*', history, history + '/*'],
+  'manifest.json': [
+    'https://d35aaqx5ub95lt.cloudfront.net',
+    'https://d3gq3s1iyyx31w.cloudfront.net',
+    site + '/*',
+    history,
+    history + '/*',
+  ],
   'Nunito-OFL.txt': ['http://scripts.sil.org/OFL', 'https://github.com/googlefonts/nunito'],
 };
 

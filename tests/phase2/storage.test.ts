@@ -188,9 +188,10 @@ it('recovers adaptive bot labels in older games without changing human outcomes'
   expect(analyze(matches, { opponent: 'oscar', search: 'Oscar' }, now).games).toHaveLength(2);
   expect(r.facts.highestBeaten).toBeFalsy();
 });
-it('discards avatar URLs and typed searches on save, import and export', async () => {
+it('keeps synced avatars local and excludes them from backups and imports', async () => {
   const avatar = 'https://d3gq3s1iyyx31w.cloudfront.net/avatar.png';
   await db.save(one, [game(0, { opponentAvatarUrl: avatar })]);
+  expect((await db.read('1')).matches[0]?.opponentAvatarUrl).toBe(avatar);
   await db.preferences('1', { filters: { search: 'private query', color: 'black' } });
   const text = await db.exportBackup(now);
   expect(text).not.toContain('private query');
@@ -207,7 +208,7 @@ it('discards avatar URLs and typed searches on save, import and export', async (
     color: 'black',
   });
 });
-it('prunes old search text and avatar URLs while preserving games on upgrade', async () => {
+it('prunes old search text and preserves valid images on direct upgrade', async () => {
   db.close();
   await new Promise<void>((resolve, reject) => {
     const req = indexedDB.deleteDatabase('duo-chess-local-db');
@@ -235,6 +236,8 @@ it('prunes old search text and avatar URLs while preserving games on upgrade', a
   });
   db = await openRepository();
   const data = await db.read('1');
-  expect(data.matches).toEqual([game(1)]);
+  expect(data.matches).toEqual([
+    game(1, { opponentAvatarUrl: 'https://d3gq3s1iyyx31w.cloudfront.net/a.png' }),
+  ]);
   expect(data.account.preferences.filters?.search).toBe('');
 });

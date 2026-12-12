@@ -38,6 +38,7 @@ export const commandSchema = z.enum([
   'full',
   'stop',
   'open',
+  'faq',
   'separate',
 ]);
 export type Command = z.infer<typeof commandSchema>;

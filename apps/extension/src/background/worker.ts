@@ -19,12 +19,20 @@ async function focus(id: number, windowId: number) {
   await chrome.tabs.update(id, { active: true });
   await chrome.windows.update(windowId, { focused: true });
 }
-async function openDashboard() {
+async function openDashboard(faq = false) {
+  const url = dashboardUrl + (faq ? '#faq' : '');
   const contexts = await chrome.runtime.getContexts({ contextTypes: ['TAB'] });
   const tab = contexts.find((c) => c.documentUrl?.split(/[?#]/)[0] === dashboardUrl);
-  if (tab) return focus(tab.tabId, tab.windowId);
-  if (opening && Date.now() - opening.at < 2000) return focus(opening.id, opening.windowId);
-  const created = await chrome.tabs.create({ url: dashboardUrl, active: true });
+  const existing = tab
+    ? { id: tab.tabId, windowId: tab.windowId }
+    : opening && Date.now() - opening.at < 2000
+      ? opening
+      : null;
+  if (existing) {
+    if (faq) await chrome.tabs.update(existing.id, { url });
+    return focus(existing.id, existing.windowId);
+  }
+  const created = await chrome.tabs.create({ url, active: true });
   if (created.id !== undefined)
     opening = { id: created.id, windowId: created.windowId, at: Date.now() };
 }
@@ -113,8 +121,8 @@ async function command(state: State, action: Command) {
     await cached(updated);
     return publish(updated);
   }
-  if (action === 'open') {
-    await openDashboard();
+  if (action === 'open' || action === 'faq') {
+    await openDashboard(action === 'faq');
     return state.status;
   }
   if (action === 'separate') {
@@ -212,8 +220,8 @@ chrome.tabs.onUpdated.addListener((id, change) => {
   });
 });
 chrome.commands.onCommand.addListener((name) => {
-  if (name === 'open-stats') void serial(openDashboard);
+  if (name === 'open-stats') void serial(() => openDashboard());
 });
 chrome.omnibox.onInputEntered.addListener(() => {
-  void serial(openDashboard);
+  void serial(() => openDashboard());
 });

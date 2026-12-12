@@ -27,7 +27,8 @@ it('limits observation to the exact first-party response paths', () => {
 });
 it('excludes cursors, unrelated metadata and private profile fields', () => {
   const result = project(endpoint(url)!, { ...page, secret: 'hidden' });
-  expect(JSON.stringify(result)).not.toMatch(/hidden|synthetic|avatar|cloudfront/i);
+  expect(JSON.stringify(result)).not.toMatch(/hidden|synthetic/i);
+  expect(JSON.stringify(result)).toContain('d3gq3s1iyyx31w.cloudfront.net/a.png');
   expect(result).toMatchObject({ type: 'page', data: { paginationToken: 'more', eloRating: 800 } });
 });
 it.each([
@@ -156,5 +157,16 @@ it('forwards only the profile matching the history account', async () => {
   } finally {
     uninstall();
     window.fetch = original;
+  }
+});
+it('discards avatar URLs from other hosts or with query data before relaying them', () => {
+  for (const avatarUrl of [
+    'https://unrelated.example/avatar',
+    'https://d3gq3s1iyyx31w.cloudfront.net/avatar.png?token=private',
+  ]) {
+    const result = project(endpoint(url)!, {
+      matchHistory: [{ ...page.matchHistory[1], opponentAvatarInfo: { avatarUrl } }],
+    });
+    expect(JSON.stringify(result)).not.toContain('avatarUrl');
   }
 });

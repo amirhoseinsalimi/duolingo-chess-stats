@@ -138,3 +138,8 @@ button:active:enabled,
   transform: translateY(var(--press));
   box-shadow: none;
 }
+#faq {
+  border: 0;
+  box-shadow: none;
+  min-height: 26px;
+}

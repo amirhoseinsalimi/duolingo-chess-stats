@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { sortGames, type Match } from '@dcs/shared';
+import { isAvatar, sortGames, type Match } from '@dcs/shared';
 import { date, human, pretty, sign, total } from './format';
 import { Icon } from './Art';
 
@@ -9,10 +9,23 @@ function opponentRating(g: Match) {
   return g.opponentKind === 'oscar' ? 'Adaptive Elo' : null;
 }
 
-function Avatar({ game: g }: { game: Match }) {
+function Avatar({ game: g, pictures }: { game: Match; pictures: boolean }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const url = g.opponentAvatarUrl;
   return (
     <span aria-hidden="true" className={'avatar ' + g.opponentKind}>
-      {human(g).slice(0, 1).toUpperCase()}
+      {pictures && url && url !== failed && isAvatar(url) ? (
+        <img
+          src={url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(url)}
+        />
+      ) : (
+        human(g).slice(0, 1).toUpperCase()
+      )}
     </span>
   );
 }
@@ -71,7 +84,15 @@ function Detail({ game: g }: { game: Match }) {
     </Dialog.Portal>
   );
 }
-export function Games({ games, recent = false }: { games: Match[]; recent?: boolean }) {
+export function Games({
+  games,
+  recent = false,
+  pictures,
+}: {
+  games: Match[];
+  recent?: boolean;
+  pictures: boolean;
+}) {
   const [order, setOrder] = useState<Parameters<typeof sortGames>[1]>('newest');
   const [page, setPage] = useState(0);
   const index = Math.max(0, Math.min(page, Math.ceil(games.length / 25) - 1));
@@ -119,7 +140,7 @@ export function Games({ games, recent = false }: { games: Match[]; recent?: bool
       {list.slice(index * 25, index * 25 + (recent ? 4 : 25)).map((g) => (
         <Dialog.Root key={g.matchId}>
           <Dialog.Trigger className="game">
-            <Avatar game={g} />
+            <Avatar game={g} pictures={pictures} />
             <span className="opponent">
               <bdi>{human(g)}</bdi>
               {g.opponentKind === 'oscar' && <small className="badge">Bot</small>}

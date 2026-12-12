@@ -78,10 +78,6 @@ export async function openRepository(): Promise<StoragePort> {
       if (oldVersion === 1) {
         // The upgrade transaction atomically prunes obsolete private fields.
         const clean = async () => {
-          for await (const cursor of tx.objectStore('games')) {
-            if (cursor.value.opponentAvatarUrl)
-              await cursor.update({ ...cursor.value, opponentAvatarUrl: null });
-          }
           for await (const cursor of tx.objectStore('accounts')) {
             const account = cursor.value;
             if (account.preferences.filters?.search) {

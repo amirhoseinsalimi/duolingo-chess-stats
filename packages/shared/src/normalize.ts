@@ -12,11 +12,14 @@ import {
 import { stripUnsafeKeys } from './prototype';
 import { cleanText } from './unicode';
 
+import { isAvatar } from './urls';
+const picture = z.string().max(2048).refine(isAvatar).nullish().catch(null);
 const adaptiveLabel = /^adaptive\s+elo$/i;
 const name = z.string().max(256).transform(cleanText).nullish();
 const row = z.object({
   matchId: identifier.optional(),
   playedAt: instant.optional(),
+  avatarUrl: picture,
   profile: z.boolean(),
   adaptive: z.boolean().optional(),
   opponentName: name,
@@ -33,6 +36,7 @@ const raw = z.object({
   outcome: z.enum(['white', 'black', 'draw']),
   opponentId: identifier.nullish(),
   opponentName: name,
+  opponentAvatarInfo: z.object({ avatarUrl: picture }).nullish().catch(null),
   opponentEloRating: z.union([rating, z.string().trim().regex(adaptiveLabel)]).nullish(),
 });
 export const pageSchema = z.object({
@@ -41,7 +45,6 @@ export const pageSchema = z.object({
   eloRating: rating.nullish(),
 });
 const unavailable = {
-  opponentAvatarUrl: null,
   userEloAfter: null,
   userEloBefore: null,
   userEloDelta: null,
@@ -127,6 +130,7 @@ export function normalizeDom(input: unknown, accountId: string, capturedAt: stri
     opponentKind: oscar ? 'oscar' : 'human',
     opponentId: d.opponentId ?? null,
     opponentName: oscar ? 'Oscar' : d.opponentName || null,
+    opponentAvatarUrl: d.avatarUrl ?? null,
     opponentElo: d.opponentElo ?? null,
   });
 }
@@ -197,6 +201,7 @@ export function normalizePage(
       opponentKind: !bot ? 'human' : oscar ? 'oscar' : 'other_bot',
       opponentId: item.opponentId ?? d?.opponentId ?? null,
       opponentName: oscar ? 'Oscar' : botName || null,
+      opponentAvatarUrl: item.opponentAvatarInfo?.avatarUrl ?? d?.avatarUrl ?? null,
       opponentElo:
         typeof item.opponentEloRating === 'string'
           ? null

@@ -1,4 +1,4 @@
-/* global document, window */
+/* global document, window, chrome */
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import process from 'node:process';
@@ -83,7 +83,7 @@ try {
   }
   await p.getByText('Sync My Chess Matches').waitFor();
   await check('welcome');
-  await click('Privacy FAQ');
+  await click('FAQ');
   await p.getByText('Why does Chrome warn about access to Duolingo?').click();
   await check('privacy');
   await p.keyboard.press('Escape');
@@ -96,6 +96,17 @@ try {
   await click('Merge');
   await p.getByText('118 matches stored').waitFor();
   await check('overview');
+  assert.equal(
+    await p.locator('.rail-foot .version').innerText(),
+    await p.evaluate(() => 'v' + chrome.runtime.getManifest().version),
+  );
+  assert.equal(
+    await p
+      .locator('nav button:last-child')
+      .innerText()
+      .then((s) => s.trim()),
+    'FAQ',
+  );
   assert.equal(await p.locator('.rail-foot bdi').textContent(), 'Marlow');
   assert.equal(await p.locator('.top').getByText('Marlow').count(), 0);
   assert.match(await p.locator('.balance').innerText(), /equally often/);
@@ -160,6 +171,9 @@ try {
   await popup.waitForSelector('#new:enabled');
   assert.equal(await popup.textContent('#stored'), '118');
   assert.equal(await popup.locator('html').getAttribute('data-theme'), 'dark');
+  await popup.click('#faq');
+  await p.getByRole('dialog', { name: 'FAQ' }).waitFor();
+  await click('Close');
   await popup.close();
   await click('Reset');
   await check('dark');
@@ -172,7 +186,7 @@ try {
   await p.setViewportSize({ width: 320, height: 680 });
   await click('Overview');
   await check('narrow');
-  await click('Privacy FAQ');
+  await click('FAQ');
   await p.getByText('Are backups safe to share?').click();
   await check('mobile-privacy');
   await click('Close');
@@ -181,7 +195,7 @@ try {
   await check('tablet');
   await p.setViewportSize({ width: 1366, height: 900 });
   await click('Sync & Backup');
-  assert(await p.locator('.return-option input').isChecked());
+  assert(await p.getByRole('checkbox', { name: /Return to Chess Stats/ }).isChecked());
   const big = Array.from({ length: 5000 }, (_, i) => ({
     ...matches[i % matches.length],
     matchId: 'id' + i,

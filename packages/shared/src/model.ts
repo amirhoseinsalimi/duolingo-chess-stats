@@ -30,12 +30,7 @@ export const matchSchema = z
     opponentId: identifier.nullable(),
     opponentName: label.nullable(),
     opponentElo: rating.nullable(),
-    opponentAvatarUrl: z
-      .string()
-      .max(2048)
-      .refine(isAvatar)
-      .nullable()
-      .transform((): string | null => null),
+    opponentAvatarUrl: z.string().max(2048).refine(isAvatar).nullable(),
     userEloBefore: rating.nullable(),
     userEloAfter: rating.nullable(),
     userEloDelta: z.int().nullable(),

@@ -53,6 +53,7 @@ function render(s: Status) {
   button('stop').hidden = !active;
   button('stop').disabled = !active;
   button('open').disabled = false;
+  button('faq').disabled = false;
 }
 async function request(action: Command) {
   const id = ++revision;
@@ -68,7 +69,7 @@ async function request(action: Command) {
   }
 }
 text('version', 'v' + chrome.runtime.getManifest().version);
-for (const action of ['new', 'full', 'stop', 'open'] as const)
+for (const action of ['new', 'full', 'stop', 'open', 'faq'] as const)
   button(action).addEventListener('click', () => void request(action));
 bridge.subscribe((state) => {
   revision++;
