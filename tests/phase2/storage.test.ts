@@ -163,3 +163,28 @@ it('recovers unknown Oscar dates on read and export while preserving explicit da
     expect.arrayContaining([{ ...oscar, matchId: old.matchId }, explicit]),
   );
 });
+it('recovers adaptive bot labels in older games without changing human outcomes', async () => {
+  await db.save(one, [
+    game(0, {
+      matchId: 'bot|1767225601',
+      opponentKind: 'other_bot',
+      opponentName: 'Adaptive Elo',
+      opponentElo: null,
+      opponentId: null,
+    }),
+    game(1, { opponentName: 'Oscar', outcome: 'loss' }),
+    game(2, {
+      opponentKind: 'oscar',
+      opponentName: null,
+      opponentElo: null,
+      opponentId: null,
+      outcome: 'draw',
+    }),
+  ]);
+  const { matches } = await db.read('1');
+  const r = analyze(matches, {}, now);
+  expect(r.byOpponent.oscar).toMatchObject({ total: 2, wins: 1, losses: 0, draws: 1, winRate: 50 });
+  expect(r.byOpponent.human).toMatchObject({ total: 1, losses: 1 });
+  expect(analyze(matches, { opponent: 'oscar', search: 'Oscar' }, now).games).toHaveLength(2);
+  expect(r.facts.highestBeaten).toBeFalsy();
+});

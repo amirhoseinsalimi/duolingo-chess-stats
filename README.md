@@ -18,6 +18,8 @@ Explore your Duolingo chess history in Chrome. The extension stores games in the
 
 Overview shows White and Black counts, percentages and the difference for your selection. Filter by date, color, opponent or result. Calendar weeks begin on Monday. This week, month and year run through today. Numbered years come from your saved history. Compare Oscar and human opponents, review win rates, activity, streaks and Fun Facts, or search and sort Games. Select a row for details. **Sync & Backup** includes the account switcher, a setting to return from the history tab after sync, and filtered CSV and JSON exports. The theme menu follows your system by default.
 
+Use the **Oscar** opponent filter for bot games only. A player named Oscar still counts as a human. When Oscar has no numeric rating, Games shows **Adaptive Elo**. These results count toward wins, losses and draws. No numeric rating is invented for them.
+
 Dates marked ≈ are estimates from match IDs. Games without a reliable date count toward all-time totals but drop out of timelines. Elo history starts with rating observations during sync. Earlier per-game rating changes cannot be reconstructed.
 
 **Export JSON before removing the extension or changing profiles.** Keep the file private. It can contain identifiers and opponent names. The dashboard reminds you after 14 days. Import JSON to merge histories or replace the included accounts. CSV is for analysis only.

@@ -13,6 +13,7 @@ import { stripUnsafeKeys } from './prototype';
 import { cleanText } from './unicode';
 import { isAvatar } from './urls';
 
+const adaptiveLabel = /^adaptive\s+elo$/i;
 const name = z.string().max(256).transform(cleanText).nullish();
 const avatar = z.string().max(2048).nullish().catch(null);
 const row = z.object({
@@ -35,7 +36,7 @@ const raw = z.object({
   outcome: z.enum(['white', 'black', 'draw']),
   opponentId: identifier.nullish(),
   opponentName: name,
-  opponentEloRating: rating.nullish(),
+  opponentEloRating: z.union([rating, z.string().trim().regex(adaptiveLabel)]).nullish(),
   opponentAvatarInfo: z.object({ avatarUrl: avatar }).nullish().catch(null),
 });
 export const pageSchema = z.object({
@@ -87,8 +88,14 @@ function botTime(id: string, capturedAt: string) {
   return seconds ? plausibleTime(seconds, capturedAt) : null;
 }
 
-// Older captures recognized only a numeric third field. Keep the original record intact.
-export function withInferredBotDate(game: Match): Match {
+// Repair old labels and dates on read, without rewriting the original records.
+export function normalizeStoredBot(game: Match): Match {
+  if (game.opponentKind === 'human') return game;
+  if (game.opponentName && adaptiveLabel.test(game.opponentName)) {
+    game = { ...game, opponentKind: 'oscar', opponentName: 'Oscar' };
+  }
+  if (game.opponentKind === 'oscar' && !game.opponentName)
+    game = { ...game, opponentName: 'Oscar' };
   if (
     game.opponentKind !== 'oscar' ||
     game.playedAt !== null ||
@@ -126,7 +133,7 @@ export function normalizeDom(input: unknown, accountId: string, capturedAt: stri
     outcome: d.outcome,
     opponentKind: oscar ? 'oscar' : 'human',
     opponentId: d.opponentId ?? null,
-    opponentName: d.opponentName || null,
+    opponentName: oscar ? 'Oscar' : d.opponentName || null,
     opponentElo: d.opponentElo ?? null,
     opponentAvatarUrl: safeAvatar(d.avatarUrl),
   });
@@ -178,6 +185,10 @@ export function normalizePage(
       (bot ? !candidate.profile : candidate.profile || !!candidate.opponentId)
         ? candidate
         : undefined;
+    if (!bot && typeof item.opponentEloRating === 'string') throw new Error('SCHEMA_DRIFT');
+    const botName = item.opponentName || d?.opponentName;
+    const oscar =
+      bot && (!botName || botName.toLowerCase() === 'oscar' || adaptiveLabel.test(botName));
     const inferred = inferredTime(item, accountId, capturedAt);
     const time = d?.playedAt ?? inferred;
     return matchSchema.parse({
@@ -191,14 +202,13 @@ export function normalizePage(
       playedAtPrecision: d?.playedAt ? 'timestamp' : time ? 'inferred' : 'unknown',
       outcome: item.result,
       playerColor: item.userColor,
-      opponentKind: bot
-        ? item.opponentName && item.opponentName.toLowerCase() !== 'oscar'
-          ? 'other_bot'
-          : 'oscar'
-        : 'human',
+      opponentKind: !bot ? 'human' : oscar ? 'oscar' : 'other_bot',
       opponentId: item.opponentId ?? d?.opponentId ?? null,
-      opponentName: item.opponentName || d?.opponentName || null,
-      opponentElo: item.opponentEloRating ?? d?.opponentElo ?? null,
+      opponentName: oscar ? 'Oscar' : botName || null,
+      opponentElo:
+        typeof item.opponentEloRating === 'string'
+          ? null
+          : (item.opponentEloRating ?? d?.opponentElo ?? null),
       opponentAvatarUrl: safeAvatar(item.opponentAvatarInfo?.avatarUrl) ?? safeAvatar(d?.avatarUrl),
     });
   });

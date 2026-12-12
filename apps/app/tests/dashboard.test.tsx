@@ -214,3 +214,16 @@ it('keeps an explicit daily grouping for long histories after reopening', async 
   await screen.findByText('2 matches stored');
   expect(group().value).toBe('daily');
 });
+it('shows adaptive Elo separately from the Oscar bot name and numeric human ratings', async () => {
+  await db.save({ accountId: '1' }, [
+    game(0, { opponentKind: 'oscar', opponentName: null, opponentId: null, opponentElo: null }),
+    game(1, { opponentName: 'Oscar', opponentElo: 777 }),
+  ]);
+  show();
+  await screen.findByText('2 matches stored');
+  expect(screen.getByRole('button', { name: /Oscar.*777 Elo/ })).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText('Opponent'), 'oscar');
+  expect(screen.queryByRole('button', { name: /777 Elo/ })).toBeNull();
+  await user.click(screen.getByRole('button', { name: /Oscar.*Bot.*Adaptive Elo/ }));
+  expect(screen.getByRole('dialog').textContent).toContain('Adaptive Elo');
+});

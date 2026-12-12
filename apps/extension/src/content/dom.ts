@@ -49,7 +49,7 @@ export function readRows() {
     if (!result) continue;
     const profile = e instanceof HTMLAnchorElement;
     const opponentId = profile ? /^\/u\/(\d+)$/.exec(e.pathname)?.[1] : undefined;
-    const adaptive = labels.some((v) => /^adaptive elo$/i.test(v));
+    const adaptive = !profile && values.some((v) => /^adaptive\s+elo$/i.test(v));
     const elo = labels.find((v) => /^\d+ elo$/i.test(v));
     const date = e.querySelector('time')?.dateTime;
     rows.push({

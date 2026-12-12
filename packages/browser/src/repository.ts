@@ -1,6 +1,6 @@
 import { openDB, type DBSchema, type IDBPTransaction } from 'idb';
 import {
-  withInferredBotDate,
+  normalizeStoredBot,
   accountSchema,
   encodeBackup,
   identifier,
@@ -115,7 +115,7 @@ export async function openRepository(): Promise<StoragePort> {
           tx.objectStore('games').index('account').getAll(account.accountId),
           tx.objectStore('observations').index('account').getAll(account.accountId),
         ]);
-        return { account, matches: matches.map(withInferredBotDate), snapshots };
+        return { account, matches: matches.map(normalizeStoredBot), snapshots };
       }),
     );
     await tx.done;

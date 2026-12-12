@@ -4,6 +4,11 @@ import { sortGames, type Match } from '@dcs/shared';
 import { date, human, pretty, sign, total } from './format';
 import { Icon } from './Art';
 
+function opponentRating(g: Match) {
+  if (g.opponentElo !== null) return g.opponentElo + ' Elo';
+  return g.opponentKind === 'oscar' ? 'Adaptive Elo' : null;
+}
+
 function Avatar({ game: g }: { game: Match }) {
   const [failed, fail] = useState(false);
   return (
@@ -33,10 +38,10 @@ function Detail({ game: g }: { game: Match }) {
     ['Opponent', human(g)],
     [
       'Opponent type',
-      g.opponentKind === 'oscar' ? 'Oscar' : g.opponentKind === 'human' ? 'Player' : 'Bot',
+      g.opponentKind === 'oscar' ? 'Oscar (bot)' : g.opponentKind === 'human' ? 'Player' : 'Bot',
     ],
     ['Opponent ID', g.opponentId],
-    ['Opponent Elo', g.opponentElo],
+    ['Opponent rating', opponentRating(g)],
     ['Starting Elo', g.userEloBefore],
     ['Final Elo', g.userEloAfter],
     ['Elo change', g.userEloDelta === null ? null : sign(g.userEloDelta)],
@@ -127,9 +132,9 @@ export function Games({ games, recent = false }: { games: Match[]; recent?: bool
             <Avatar game={g} />
             <span className="opponent">
               <bdi>{human(g)}</bdi>
-              {g.opponentKind === 'oscar' && <small className="badge">Oscar</small>}
+              {g.opponentKind === 'oscar' && <small className="badge">Bot</small>}
               <small>
-                {g.opponentElo !== null ? g.opponentElo + ' Elo · ' : ''}
+                {opponentRating(g) && opponentRating(g) + ' · '}
                 <time title={g.playedAt ?? ''}>
                   {g.playedAtPrecision === 'inferred' ? '≈ ' : ''}
                   {date(g.playedAt)}

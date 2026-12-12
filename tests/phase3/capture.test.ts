@@ -124,3 +124,14 @@ it('recognizes Elo and outcome labels with nested icon spans, even if a player i
   document.body.append(row);
   expect(readRows()[0]).toMatchObject({ opponentName: 'Win', opponentElo: 712, outcome: 'loss' });
 });
+it('recognizes adaptive rating text even when the row has no name', () => {
+  const row = document.createElement('div');
+  row.dataset.test = 'chess-match-history-row';
+  for (const text of ['Adaptive Elo', 'Draw']) {
+    const label = document.createElement('span');
+    label.textContent = text;
+    row.append(label);
+  }
+  document.body.append(row);
+  expect(readRows()).toMatchObject([{ adaptive: true, opponentElo: null, outcome: 'draw' }]);
+});

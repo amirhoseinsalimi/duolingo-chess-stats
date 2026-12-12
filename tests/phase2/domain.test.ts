@@ -128,3 +128,23 @@ it.each(['bot|4102444800', 'bot|1767225601|x|y', 'bot|1767225601|', 'bot|1000000
     ).toBeNull();
   },
 );
+it('separates adaptive Oscar games, named bots and a human named Oscar', () => {
+  const games = normalizePage(
+    {
+      matchHistory: [
+        { ...bot, opponentName: 'Adaptive Elo', opponentEloRating: 'Adaptive Elo' },
+        { ...bot, matchId: 'bot|1767225602', opponentName: 'Oscar', opponentEloRating: 840 },
+        { ...bot, matchId: 'bot|1767225603', opponentName: 'Another bot' },
+        { ...human, opponentName: 'Oscar' },
+      ],
+    },
+    '1',
+    now,
+  ).matches;
+  expect(games).toMatchObject([
+    { opponentKind: 'oscar', opponentName: 'Oscar', opponentElo: null },
+    { opponentKind: 'oscar', opponentElo: 840 },
+    { opponentKind: 'other_bot' },
+    { opponentKind: 'human', opponentElo: 900 },
+  ]);
+});
