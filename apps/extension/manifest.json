@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Duolingo Chess Stats",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minimum_chrome_version": "120",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzESFlaze94ShApueRsWhymm3QztSuuVMLHKdzi1UMQ1os4FbduE+J5YjxDM5uKJjeCBVjZRUvppK6nilo1XqrsqbYKQmFoX30G1cxsZrPD+AMkiGFqtLGgx7xf2SYLhm6alwiV9wBY311cBVcqpeV0NVAvqw+oTNzXLFNG5lOk5zpnNoJ5RiQTbLM1z99g0NrfgUUN7fUu19QqOOoPC+4zkuI4bGS8unrcCnlF3leuSpZtn69slvOVeT7y9zUdGlsheUvKMx1HUqI9WAfTFNwVbOCJMoVGTmVqm5bMiKSB7XL6lMg/UH48wH34rc6KI+NiC8ENm9orx7mFjnY5UzFQIDAQAB",
   "permissions": ["storage", "scripting"],

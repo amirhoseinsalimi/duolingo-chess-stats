@@ -11,7 +11,7 @@ type Sender = {
 type Handler = (message: unknown, sender: Sender, reply: (answer: unknown) => void) => boolean;
 let handler: Handler,
   remove: (id: number) => void,
-  navigation: (id: number, c: { url: string }) => void;
+  navigation: (id: number, c: { url?: string; status?: string }) => void;
 const ext = 'chrome-extension://example/';
 const history = 'https://www.duolingo.com/chess-matches';
 const popup = { id: 'example', url: ext + 'popup.html' };
@@ -209,4 +209,13 @@ it('returns from a focused history tab only when requested by the synced account
   } finally {
     repo.close();
   }
+});
+it('accepts a delayed loading event but halts on a replacement history document', async () => {
+  await ui('full');
+  await send({ channel: 'ready' }, relay);
+  navigation(7, { status: 'loading', url: history });
+  navigation(7, { status: 'loading' });
+  expect(await ui('status')).toMatchObject({ phase: 'syncing' });
+  expect(await send({ channel: 'ready' }, { ...relay, documentId: 'replacement' })).toBeNull();
+  expect(await ui('status')).toMatchObject({ reason: 'TAB_NAVIGATED_AWAY' });
 });

@@ -164,6 +164,10 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     const active =
       s.tab === tab && s.status.phase === 'syncing' && (!s.documentId || doc === s.documentId);
     if (message.channel === 'ready') {
+      // Chrome may deliver the initial loading event after document_start.
+      // Only a different top-level document proves that history was reloaded.
+      if (s.tab === tab && s.status.phase === 'syncing' && s.documentId && doc !== s.documentId)
+        await publish(halt(s, 'TAB_NAVIGATED_AWAY'));
       if (!active) return null;
       await publish({ ...s, documentId: doc });
       return s.run;
@@ -201,10 +205,10 @@ chrome.tabs.onUpdated.addListener((id, change) => {
       (change.url === 'about:blank' && !s.documentId)
     )
       return;
-    const reason = change.url ? redirect(change.url, !!s.status.scanned) : null;
+    if (!change.url && !s.documentId) return;
+    const url = change.url ?? (await chrome.tabs.get(id).catch(() => undefined))?.url;
+    const reason = url ? redirect(url, !!s.status.scanned) : 'TAB_NAVIGATED_AWAY';
     if (reason) await publish(halt(s, reason));
-    else if (s.documentId && change.status === 'loading')
-      await publish(halt(s, 'TAB_NAVIGATED_AWAY'));
   });
 });
 chrome.commands.onCommand.addListener((name) => {
