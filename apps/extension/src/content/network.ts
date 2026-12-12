@@ -7,7 +7,7 @@ interface Target {
 export function endpoint(value: string): Target | null {
   try {
     const u = new URL(value, location.href);
-    if (u.origin !== 'https://www.duolingo.com') return null;
+    if (u.username || u.password || u.origin !== 'https://www.duolingo.com') return null;
     const history = /^\/chess\/1\/(\d+)\/matches$/.exec(u.pathname);
     if (history?.[1])
       return { accountId: history[1], limit: Number(u.searchParams.get('matchesLimit') ?? 20) };
@@ -16,6 +16,10 @@ export function endpoint(value: string): Target | null {
   } catch {
     return null;
   }
+}
+function sameTarget(t: Target, url: string) {
+  const other = endpoint(url);
+  return other?.accountId === t.accountId && other.limit === t.limit;
 }
 export function httpFailure(code: number): Reason | null {
   if (code === 429) return 'RATE_LIMIT_429';
@@ -43,8 +47,13 @@ function scalar(v: unknown) {
 export function project(target: Target, body: unknown) {
   const { accountId, limit } = target;
   if (limit === null) {
-    if (record(body) && String(body.id) === accountId && typeof body.username === 'string')
-      return { type: 'identity', accountId, username: body.username };
+    if (
+      record(body) &&
+      String(body.id) === accountId &&
+      typeof body.username === 'string' &&
+      body.username.length <= 256
+    )
+      return { type: 'identity' as const, accountId, username: body.username };
     return null;
   }
   if (!record(body) || !Array.isArray(body.matchHistory) || body.matchHistory.length > 500)
@@ -54,13 +63,11 @@ export function project(target: Target, body: unknown) {
     const data: Record<string, unknown> = Object.fromEntries(
       fields.map((key) => [key, scalar(m[key])]),
     );
-    if (record(m.opponentAvatarInfo))
-      data.opponentAvatarInfo = { avatarUrl: scalar(m.opponentAvatarInfo.avatarUrl) };
     return data;
   });
   if (body.paginationToken != null && typeof body.paginationToken !== 'string') return drift;
   return {
-    type: 'page',
+    type: 'page' as const,
     accountId,
     limit,
     data: {
@@ -74,6 +81,8 @@ export function project(target: Target, body: unknown) {
 // Both hooks pass the original call and return value through unchanged.
 export function observe(emit: (value: unknown) => void) {
   let stopped = false;
+  const names = new Map<string, string>();
+  let account: string | undefined;
   const original = window.fetch;
   const proto = XMLHttpRequest.prototype;
   const open = proto.open,
@@ -83,12 +92,26 @@ export function observe(emit: (value: unknown) => void) {
     if (t.limit !== null) emit({ type: 'pending' });
   };
   const error = (t: Target, reason: Reason) => {
+    if (stopped) return;
     if (t.limit !== null || reason === 'AUTH_EXPIRED' || reason === 'RATE_LIMIT_429')
       emit({ type: 'failure', reason });
   };
   const deliver = (t: Target, data: unknown) => {
+    if (stopped) return;
     const event = project(t, data);
-    if (event) emit(event);
+    if (!event) return;
+    if (event.type === 'identity') {
+      if (account === t.accountId) emit(event);
+      else if (!account && names.size < 20) names.set(t.accountId, event.username);
+      return;
+    }
+    if (event.type === 'page' && !account) {
+      account = t.accountId;
+      const username = names.get(account);
+      names.clear();
+      if (username) emit({ type: 'identity', accountId: account, username });
+    }
+    emit(event);
   };
   window.fetch = function (...args) {
     const response = original.apply(this, args);
@@ -104,9 +127,10 @@ export function observe(emit: (value: unknown) => void) {
     pending(t);
     void response.then(
       async (res) => {
+        if (stopped) return;
         const failure = httpFailure(res.status);
         if (failure) return error(t, failure);
-        if (res.redirected && !endpoint(res.url)) return error(t, 'NOT_LOGGED_IN');
+        if (res.redirected && !sameTarget(t, res.url)) return error(t, 'NOT_LOGGED_IN');
         if (Number(res.headers.get('content-length')) > 2000000) return error(t, 'SCHEMA_DRIFT');
         try {
           deliver(t, await res.clone().json());
@@ -131,9 +155,11 @@ export function observe(emit: (value: unknown) => void) {
       this.addEventListener(
         'loadend',
         () => {
+          if (stopped) return;
           const failure = httpFailure(this.status);
           if (failure) return error(t, failure);
-          if (this.responseURL && !endpoint(this.responseURL)) return error(t, 'NOT_LOGGED_IN');
+          if (this.responseURL && !sameTarget(t, this.responseURL))
+            return error(t, 'NOT_LOGGED_IN');
           try {
             deliver(
               t,
@@ -153,6 +179,7 @@ export function observe(emit: (value: unknown) => void) {
     wrappedSend = proto.send;
   return () => {
     stopped = true;
+    names.clear();
     if (window.fetch === wrappedFetch) window.fetch = original;
     if (proto.open === wrappedOpen) proto.open = open;
     if (proto.send === wrappedSend) proto.send = send;

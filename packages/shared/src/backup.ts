@@ -14,7 +14,7 @@ import { stripUnsafeKeys } from './prototype';
 export const preferencesSchema = z.strictObject({
   theme: z.enum(['auto', 'light', 'dark']).default('auto'),
   granularity: z.enum(['auto', 'daily', 'weekly', 'monthly']).default('auto'),
-  filters: filterSchema.optional(),
+  filters: filterSchema.transform((f) => ({ ...f, search: '' })).optional(),
   returnAfterSync: z.boolean().optional(),
 });
 export const identitySchema = z.strictObject({

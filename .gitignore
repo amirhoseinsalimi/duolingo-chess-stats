@@ -11,3 +11,10 @@ coverage/
 *PRIVATE*.json
 *.har
 screenshots/
+*chess-matches*.csv
+*.crx
+*.p12
+*.pfx
+*.sqlite*
+*.log.*
+*.webm

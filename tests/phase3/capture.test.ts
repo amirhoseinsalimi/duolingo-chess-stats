@@ -27,7 +27,7 @@ it('limits observation to the exact first-party response paths', () => {
 });
 it('excludes cursors, unrelated metadata and private profile fields', () => {
   const result = project(endpoint(url)!, { ...page, secret: 'hidden' });
-  expect(JSON.stringify(result)).not.toMatch(/hidden|synthetic/);
+  expect(JSON.stringify(result)).not.toMatch(/hidden|synthetic|avatar|cloudfront/i);
   expect(result).toMatchObject({ type: 'page', data: { paginationToken: 'more', eloRating: 800 } });
 });
 it.each([
@@ -134,4 +134,27 @@ it('recognizes adaptive rating text even when the row has no name', () => {
   }
   document.body.append(row);
   expect(readRows()).toMatchObject([{ adaptive: true, opponentElo: null, outcome: 'draw' }]);
+});
+it('forwards only the profile matching the history account', async () => {
+  const original = window.fetch;
+  window.fetch = vi.fn(async (url) => {
+    const id = String(url).split('/').at(-1);
+    return new Response(
+      JSON.stringify(id === '1' || id === '2' ? { id, username: 'profile' + id } : page),
+    );
+  });
+  const events: unknown[] = [];
+  const uninstall = observe((e) => events.push(e));
+  try {
+    await window.fetch('https://www.duolingo.com/2023-05-23/users/2');
+    await window.fetch('https://www.duolingo.com/2023-05-23/users/1');
+    await window.fetch(url);
+    await vi.waitFor(() =>
+      expect(events).toContainEqual({ type: 'identity', accountId: '1', username: 'profile1' }),
+    );
+    expect(JSON.stringify(events)).not.toContain('profile2');
+  } finally {
+    uninstall();
+    window.fetch = original;
+  }
 });

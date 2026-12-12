@@ -59,7 +59,6 @@ export function readRows() {
       opponentName: name?.slice(0, 256),
       outcome: result,
       opponentElo: elo ? parseInt(elo, 10) : null,
-      avatarUrl: e.querySelector('img')?.src,
       matchId: e.dataset.matchId,
       playedAt:
         date && /^\d{4}-\d\d-\d\dT.*Z$/.test(date) && Number.isFinite(Date.parse(date))

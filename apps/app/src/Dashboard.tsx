@@ -470,7 +470,7 @@ export function Dashboard({ db, bridge }: Props) {
                       maxLength={256}
                       placeholder="Opponent name"
                       value={filter.search ?? ''}
-                      onChange={(e) => change({ ...filter, search: e.target.value })}
+                      onChange={(e) => setFilter({ ...filter, search: e.target.value })}
                     />
                   </label>
                 )}

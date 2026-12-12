@@ -78,7 +78,7 @@ it('validates the entire backup before destructive replacement', async () => {
     '{',
     text.replace('"version":1', '"version":2'),
     text.replace('"accountId":"1"', '"accountId":"2"'),
-    text.replace('https://d3gq3s1iyyx31w.cloudfront.net', 'javascript:'),
+    text.replace('"opponentAvatarUrl":null', '"opponentAvatarUrl":"javascript:bad"'),
     text.replace('"username"', '"token":"bad","username"'),
   ]) {
     await expect(db.restore(invalid, 'replace')).rejects.toThrow();
@@ -187,4 +187,54 @@ it('recovers adaptive bot labels in older games without changing human outcomes'
   expect(r.byOpponent.human).toMatchObject({ total: 1, losses: 1 });
   expect(analyze(matches, { opponent: 'oscar', search: 'Oscar' }, now).games).toHaveLength(2);
   expect(r.facts.highestBeaten).toBeFalsy();
+});
+it('discards avatar URLs and typed searches on save, import and export', async () => {
+  const avatar = 'https://d3gq3s1iyyx31w.cloudfront.net/avatar.png';
+  await db.save(one, [game(0, { opponentAvatarUrl: avatar })]);
+  await db.preferences('1', { filters: { search: 'private query', color: 'black' } });
+  const text = await db.exportBackup(now);
+  expect(text).not.toContain('private query');
+  expect(text).not.toContain(avatar);
+  await db.restore(
+    text
+      .replace('"opponentAvatarUrl":null', '"opponentAvatarUrl":"' + avatar + '"')
+      .replace('"search":""', '"search":"private query"'),
+    'replace',
+  );
+  expect((await db.read('1')).matches[0]?.opponentAvatarUrl).toBeNull();
+  expect((await db.read('1')).account.preferences.filters).toMatchObject({
+    search: '',
+    color: 'black',
+  });
+});
+it('prunes old search text and avatar URLs while preserving games on upgrade', async () => {
+  db.close();
+  await new Promise<void>((resolve, reject) => {
+    const req = indexedDB.deleteDatabase('duo-chess-local-db');
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+  await new Promise<void>((resolve, reject) => {
+    const req = indexedDB.open('duo-chess-local-db', 1);
+    req.onupgradeneeded = () => {
+      const old = req.result;
+      const people = old.createObjectStore('accounts', { keyPath: 'accountId' });
+      people.put({ ...one, preferences: { filters: { search: 'old query' } } });
+      const games = old.createObjectStore('games', { keyPath: ['accountId', 'matchId'] });
+      games.createIndex('account', 'accountId');
+      games.put(game(1, { opponentAvatarUrl: 'https://d3gq3s1iyyx31w.cloudfront.net/a.png' }));
+      old
+        .createObjectStore('observations', { keyPath: ['accountId', 'observedAt'] })
+        .createIndex('account', 'accountId');
+    };
+    req.onsuccess = () => {
+      req.result.close();
+      resolve();
+    };
+    req.onerror = () => reject(req.error);
+  });
+  db = await openRepository();
+  const data = await db.read('1');
+  expect(data.matches).toEqual([game(1)]);
+  expect(data.account.preferences.filters?.search).toBe('');
 });

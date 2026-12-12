@@ -19,7 +19,7 @@ it.each(['', 'dist/'])('audits %smanifest.json and the pinned extension identity
   const manifest = JSON.parse(read(file));
   expect(manifest.manifest_version).toBe(3);
   expect(manifest.version).toBe(JSON.parse(read(base + 'package.json')).version);
-  expect(manifest.permissions).toEqual(['storage', 'scripting']);
+  expect(manifest.permissions).toEqual(['storage']);
   expect(manifest.host_permissions).toEqual(['https://www.duolingo.com/*']);
   for (const key of ['optional_permissions', 'optional_host_permissions', 'externally_connectable',
     'web_accessible_resources', 'sandbox', 'update_url']) expect(manifest).not.toHaveProperty(key);
@@ -28,7 +28,7 @@ it.each(['', 'dist/'])('audits %smanifest.json and the pinned extension identity
     js: [world === 'MAIN' ? 'observer.js' : 'relay.js'],
   })));
   expect(manifest.content_security_policy).toEqual({
-    extension_pages: "default-src 'none'; script-src 'self'; connect-src 'none'; object-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://d35aaqx5ub95lt.cloudfront.net https://d3gq3s1iyyx31w.cloudfront.net; base-uri 'none'; frame-ancestors 'none'",
+    extension_pages: "default-src 'none'; script-src 'self'; connect-src 'none'; object-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
   });
   const der = Buffer.from(manifest.key, 'base64');
   const publicKey = createPublicKey({key: der, format:'der', type:'spki'});

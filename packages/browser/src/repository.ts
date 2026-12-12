@@ -73,8 +73,26 @@ async function upsert(
 }
 
 export async function openRepository(): Promise<StoragePort> {
-  const db = await openDB<Database>('duo-chess-local-db', 1, {
-    upgrade(database) {
+  const db = await openDB<Database>('duo-chess-local-db', 2, {
+    upgrade(database, oldVersion, _, tx) {
+      if (oldVersion === 1) {
+        // The upgrade transaction atomically prunes obsolete private fields.
+        const clean = async () => {
+          for await (const cursor of tx.objectStore('games')) {
+            if (cursor.value.opponentAvatarUrl)
+              await cursor.update({ ...cursor.value, opponentAvatarUrl: null });
+          }
+          for await (const cursor of tx.objectStore('accounts')) {
+            const account = cursor.value;
+            if (account.preferences.filters?.search) {
+              account.preferences.filters.search = '';
+              await cursor.update(account);
+            }
+          }
+        };
+        void clean().catch(() => tx.abort());
+        return;
+      }
       database.createObjectStore('accounts', { keyPath: 'accountId' });
       database
         .createObjectStore('games', { keyPath: ['accountId', 'matchId'] })

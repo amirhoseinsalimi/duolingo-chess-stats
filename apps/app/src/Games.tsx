@@ -10,19 +10,9 @@ function opponentRating(g: Match) {
 }
 
 function Avatar({ game: g }: { game: Match }) {
-  const [failed, fail] = useState(false);
   return (
-    <span className={'avatar ' + g.opponentKind}>
-      {!failed && g.opponentAvatarUrl ? (
-        <img
-          alt=""
-          src={g.opponentAvatarUrl}
-          referrerPolicy="no-referrer"
-          onError={() => fail(true)}
-        />
-      ) : (
-        human(g).slice(0, 1).toUpperCase()
-      )}
+    <span aria-hidden="true" className={'avatar ' + g.opponentKind}>
+      {human(g).slice(0, 1).toUpperCase()}
     </span>
   );
 }

@@ -11,11 +11,9 @@ import {
 } from './model';
 import { stripUnsafeKeys } from './prototype';
 import { cleanText } from './unicode';
-import { isAvatar } from './urls';
 
 const adaptiveLabel = /^adaptive\s+elo$/i;
 const name = z.string().max(256).transform(cleanText).nullish();
-const avatar = z.string().max(2048).nullish().catch(null);
 const row = z.object({
   matchId: identifier.optional(),
   playedAt: instant.optional(),
@@ -24,7 +22,6 @@ const row = z.object({
   opponentName: name,
   opponentId: identifier.nullish(),
   opponentElo: rating.nullish(),
-  avatarUrl: avatar,
   outcome,
   playerColor: color.optional(),
 });
@@ -37,7 +34,6 @@ const raw = z.object({
   opponentId: identifier.nullish(),
   opponentName: name,
   opponentEloRating: z.union([rating, z.string().trim().regex(adaptiveLabel)]).nullish(),
-  opponentAvatarInfo: z.object({ avatarUrl: avatar }).nullish().catch(null),
 });
 export const pageSchema = z.object({
   matchHistory: z.array(raw).max(500),
@@ -45,6 +41,7 @@ export const pageSchema = z.object({
   eloRating: rating.nullish(),
 });
 const unavailable = {
+  opponentAvatarUrl: null,
   userEloAfter: null,
   userEloBefore: null,
   userEloDelta: null,
@@ -53,10 +50,6 @@ const unavailable = {
   terminationReason: null,
   matchUrl: null,
 };
-function safeAvatar(value: string | null | undefined) {
-  return value && isAvatar(value) ? value : null;
-}
-
 // The second field is consistent with Unix seconds. Its exact event semantics are unknown.
 function inferredTime(item: z.infer<typeof raw>, accountId: string, capturedAt: string) {
   if (item.opponentType === 'bot') return botTime(item.matchId, capturedAt);
@@ -135,7 +128,6 @@ export function normalizeDom(input: unknown, accountId: string, capturedAt: stri
     opponentId: d.opponentId ?? null,
     opponentName: oscar ? 'Oscar' : d.opponentName || null,
     opponentElo: d.opponentElo ?? null,
-    opponentAvatarUrl: safeAvatar(d.avatarUrl),
   });
 }
 
@@ -209,7 +201,6 @@ export function normalizePage(
         typeof item.opponentEloRating === 'string'
           ? null
           : (item.opponentEloRating ?? d?.opponentElo ?? null),
-      opponentAvatarUrl: safeAvatar(item.opponentAvatarInfo?.avatarUrl) ?? safeAvatar(d?.avatarUrl),
     });
   });
   return {
