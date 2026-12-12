@@ -142,6 +142,33 @@ function observations(series: Snapshot[]) {
 }
 const absolute = (n: number | null) => (n === null ? null : Math.abs(n));
 
+function colorStreaks(history: readonly Match[], selected: readonly Match[]) {
+  const distribution = () => ({ longest: 0, counts: Array<number>(6).fill(0) });
+  const runs = { white: distribution(), black: distribution() };
+  const ids = new Set(selected.map((g) => g.matchId));
+  let color: Match['playerColor'] = 'unknown',
+    length = 0;
+  function finish() {
+    if (color === 'unknown' || !length) return;
+    const bucket = runs[color];
+    bucket.longest = Math.max(bucket.longest, length);
+    const index = Math.min(length, 6) - 1;
+    bucket.counts[index] = (bucket.counts[index] ?? 0) + 1;
+  }
+  // Filtered-out games interrupt a run, even when only one color is selected.
+  for (const g of history) {
+    const next = g.playedAt && ids.has(g.matchId) ? g.playerColor : 'unknown';
+    if (color !== next) {
+      finish();
+      color = next;
+      length = 0;
+    }
+    length++;
+  }
+  finish();
+  return runs;
+}
+
 export function analyze(
   input: readonly Match[],
   filters: Filters,
@@ -190,6 +217,23 @@ export function analyze(
   );
   const games = f.outcome ? scope.filter((g) => g.outcome === f.outcome) : scope;
   const dated = games.filter((g) => g.playedAt);
+  const times = group(dated, (g) => {
+    const hour = new Date(g.playedAt!).getHours();
+    return hour < 5 || hour >= 22
+      ? 'night'
+      : hour < 12
+        ? 'morning'
+        : hour < 17
+          ? 'afternoon'
+          : 'evening';
+  });
+  const timeOfDay = ['morning', 'afternoon', 'evening', 'night'].map((key) =>
+    summary(times.get(key) ?? []),
+  );
+  const colorRuns = colorStreaks(
+    input.length === games.length ? games : sortGames(input, 'oldest'),
+    dated,
+  );
   const byDay = group(dated, (g) => day(g.playedAt));
   const daily = buckets(byDay);
   const weekday = (d: string) => (new Date(d).getUTCDay() + 6) % 7;
@@ -248,6 +292,8 @@ export function analyze(
     weekly,
     monthly,
     weekdays,
+    timeOfDay,
+    colorRuns,
     byColor,
     byOpponent,
     rolling: rolling(dated, window),

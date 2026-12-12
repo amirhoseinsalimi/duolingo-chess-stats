@@ -11,6 +11,7 @@ import {
   type Preferences,
 } from '@dcs/shared';
 import { reasons } from '@dcs/browser/messages';
+import { DateHint } from './Insights';
 import { Knight, Icon } from './Art';
 import { Charts, Volume, Results, type Interval } from './Charts';
 import { SummaryCards, Facts, ColorBalance } from './Stats';
@@ -519,11 +520,11 @@ export function Dashboard({ db, bridge }: Props) {
                       </section>
                     )}
                     {Boolean(r.inferred || r.undated) && (
-                      <p className="footnote">
-                        {r.inferred > 0 && '≈ Dates are estimated from match IDs. '}
+                      <div className="footnote">
+                        {r.inferred > 0 && <DateHint />}
                         {r.undated > 0 &&
                           total(r.undated) + ' without dates excluded from timelines.'}
-                      </p>
+                      </div>
                     )}
                   </>
                 )}

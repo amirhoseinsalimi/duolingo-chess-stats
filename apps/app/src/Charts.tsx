@@ -1,3 +1,4 @@
+import { TimeOfDay } from './Insights';
 import { useEffect, useRef, useState } from 'react';
 
 import { date, day, days, human, record, sign, type Report, type Summary } from './format';
@@ -67,7 +68,10 @@ function Plot({
     height = 174;
   const x = (i: number) => left + span * (bars || n === 1 ? (i + 0.5) / n : i / (n - 1));
   const y = (v: number) => top + height * (1 - (v - base) / (step * 4));
-  const ticks = Math.min(n, Math.max(2, Math.floor(span / 82)));
+  const ticks =
+    bars && n <= 6 && points.every((p) => p.label.length <= 2)
+      ? n
+      : Math.min(n, Math.max(2, Math.floor(span / 82)));
   const selected = Math.min(index ?? n - 1, n - 1);
   const current = points[selected];
   return (
@@ -515,6 +519,47 @@ function Calendar({ r }: { r: Report }) {
     </section>
   );
 }
+function ColorRuns({ r }: { r: Report }) {
+  const { white, black } = r.colorRuns;
+  const palette = ['var(--macaw)', 'var(--purple)'];
+  return (
+    <section className="card insight">
+      <h2>Consecutive color streaks</h2>
+      <p>
+        Longest run · White {white.longest || '—'} · Black {black.longest || '—'}
+      </p>
+      <Legend names={['White', 'Black']} palette={palette} />
+      <Plot
+        title="Consecutive color streaks"
+        mode="bars"
+        palette={palette}
+        points={
+          !white.longest && !black.longest
+            ? []
+            : white.counts.map((w, i) => {
+                const label = i === 5 ? '6+' : String(i + 1);
+                const b = black.counts[i]!;
+                return {
+                  label,
+                  values: [w, b],
+                  detail:
+                    label +
+                    (i === 0 ? ' game' : ' games') +
+                    ' in a row · White × ' +
+                    w +
+                    ' · Black × ' +
+                    b,
+                };
+              })
+        }
+      />
+      <small>
+        Bars count runs by length in games. A color change, unknown color or filtered-out game
+        breaks a run. Only dated games are ordered.
+      </small>
+    </section>
+  );
+}
 export function Charts({
   r,
   interval,
@@ -578,6 +623,10 @@ export function Charts({
             ['Other players', r.byOpponent.human],
           ]}
         />
+      </div>
+      <div className="two">
+        <ColorRuns r={r} />
+        <TimeOfDay r={r} />
       </div>
       <div className="two">
         <section className="card">

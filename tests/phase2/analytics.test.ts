@@ -131,3 +131,37 @@ it('calculates deltas only when the same game has both ratings', () => {
   expect(a.facts.biggestGain?.userEloDelta).toBe(25);
   expect(a.games[2]?.userEloDelta).toBeNull();
 });
+it('counts maximal color runs and never joins across filtered games or unknown colors', () => {
+  const colors = [
+    'white',
+    'white',
+    'black',
+    'white',
+    'unknown',
+    'white',
+    'black',
+    'black',
+  ] as const;
+  const games = colors.map((playerColor, i) =>
+    game(i, { playerColor, outcome: i === 2 ? 'loss' : 'win' }),
+  );
+  const a = run(games);
+  expect(a.colorRuns.white).toMatchObject({ longest: 2, counts: [2, 1, 0, 0, 0, 0] });
+  expect(a.colorRuns.black).toMatchObject({ longest: 2, counts: [1, 1, 0, 0, 0, 0] });
+  expect(run(games, { color: 'white' }).colorRuns.white.longest).toBe(2);
+  expect(run(games, { outcome: 'win' }).colorRuns.white.longest).toBe(2);
+  expect(run(Array.from({ length: 9 }, (_, i) => game(i))).colorRuns.white).toMatchObject({
+    longest: 9,
+    counts: [0, 0, 0, 0, 0, 1],
+  });
+});
+it('groups dated results by local hour at every time-of-day boundary', () => {
+  const games = [0, 4, 5, 11, 12, 16, 17, 21, 22, 23].map((h, i) =>
+    game(i, { playedAt: new Date(2026, 1, 2, h).toISOString(), outcome: i % 2 ? 'loss' : 'win' }),
+  );
+  games.push(game(10, { playedAt: null, playedAtPrecision: 'unknown' }));
+  const r = run(games);
+  expect(r.timeOfDay.map((s) => s.total)).toEqual([2, 2, 2, 4]);
+  expect(r.timeOfDay.every((s) => s.winRate === 50)).toBe(true);
+  expect(run([]).colorRuns.black.longest).toBe(0);
+});

@@ -29,7 +29,7 @@ const matches = Array.from({ length: 118 }, (_, i) => ({
   playedAtPrecision: 'inferred',
   capturedAt: now,
   source: 'network',
-  playerColor: i % 2 ? 'black' : 'white',
+  playerColor: i % 10 < 3 || i % 10 === 5 || i % 10 === 9 ? 'black' : 'white',
   outcome: i % 7 === 4 ? 'draw' : i % 3 === 2 ? 'loss' : 'win',
   opponentKind: i % 4 ? 'human' : 'oscar',
   opponentId: i % 4 ? 'other' + (i % 8) : null,
@@ -113,6 +113,14 @@ try {
   await click('Reset');
   await click('Charts');
   await check('charts');
+  await p.getByText('How are dates estimated?', { exact: false }).click();
+  await p.getByText(/Unix timestamp/).waitFor();
+  await p.getByRole('heading', { name: 'Time of day performance' }).waitFor();
+  assert.equal(await p.locator('.period').count(), 4);
+  const runs = p.getByLabel('Consecutive color streaks values');
+  await runs.focus();
+  await runs.press('Home');
+  assert.match(await runs.getAttribute('aria-valuetext'), /White × 0 · Black × 12/);
   const slider = p.getByLabel('Elo progression values');
   await slider.focus();
   await slider.press('Home');
@@ -170,15 +178,13 @@ try {
     matchId: 'id' + i,
     playedAt: ago(i * 2),
   }));
-  await p
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'large.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(
-        JSON.stringify({ ...backup, accounts: [{ ...backup.accounts[0], matches: big }] }),
-      ),
-    });
+  await p.locator('input[type=file]').setInputFiles({
+    name: 'large.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({ ...backup, accounts: [{ ...backup.accounts[0], matches: big }] }),
+    ),
+  });
   await click('Merge');
   await p.getByText(/5,000 matches stored/).waitFor();
   await p.addInitScript(() => {
