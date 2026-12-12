@@ -2,7 +2,7 @@
 
 ## One-minute pre-load audit
 
-1. Open `apps/extension/dist/manifest.json`. Check MV3, exactly `storage` and `scripting`, and only `https://www.duolingo.com/*` for host access. The two content scripts run on the exact chess history path and its subpaths. Reject extra access, external messaging, remote scripts or an unexpected key.
+1. Open `apps/extension/dist/manifest.json`. Check MV3, only `storage`, and only `https://www.duolingo.com/*` for host access. The two content scripts run on the exact chess history path and its subpaths. Reject extra access, external messaging, remote scripts or an unexpected key.
 2. Check the URL inventory below. For a raw review, run `grep -rnE 'https?://' apps/extension/dist/`. Minified lines can be long. This shorter listing groups the domains.
 
    ```sh
@@ -13,7 +13,7 @@
 
 ### URL inventory
 
-- Navigation and capture use `www.duolingo.com`. Remote images are restricted to `d35aaqx5ub95lt.cloudfront.net` and `d3gq3s1iyyx31w.cloudfront.net`.
+- Navigation and capture use `www.duolingo.com`. Extension pages restrict images to packaged assets.
 - React includes `react.dev` diagnostic references and `www.w3.org` namespace identifiers. Zod includes `json-schema.org` identifiers and an IPv6 URL parsing template. The Nunito license mentions `github.com` and `scripts.sil.org`. These strings generate no requests by themselves.
 - `tests/security/bundle.test.ts` checks literal URLs by file. Review new references before changing the list. A literal scan cannot reveal all constructed URLs. Check the extension page CSP and browser network tests too.
 
@@ -24,7 +24,11 @@
 - Treat page data as untrusted. A script on the page could imitate a page event. Validation limits accepted fields and checks account consistency. It cannot prove a game happened. DOM fallback needs a stable identity. Rows without enough information cannot safely be deduplicated.
 - `packages/shared` contains Zod contracts, text and URL checks, normalization, filters, analytics, backup validation and ports. Plausible Unix seconds in recognized IDs give estimated dates. The exact event represented is unknown. The repository applies the same inference to older undated Oscar records on read and export without rewriting the original records.
 - `packages/browser` implements messaging and IndexedDB access. In `duo-chess-local-db`, account and match IDs identify games. Account and observation time identify Elo samples. Each saved batch survives a stopped sync. JSON imports are limited to 50 MB and 50,000 games. Replace affects accounts included in the backup.
-- `apps/app` renders the dashboard with React and SVG from local records. The extension page policy blocks network connections and plugins, restricts scripts, styles and fonts to packaged assets, and limits images. Never commit live captures, exports, keys or profile data. Use synthetic fixtures only.
+- `apps/app` renders the dashboard with React and SVG from local records. The extension page policy blocks network connections and plugins, restricts scripts, styles and fonts to packaged assets, and limits images to the extension itself. Never commit live captures, exports, keys or profile data. Use synthetic fixtures only.
+
+## Storage upgrades
+
+Opening 0.2.0 upgrades IndexedDB from version 1 to 2. A single upgrade transaction clears existing avatar URLs and saved search strings. The JSON backup format stays at version 1. Older builds cannot open a newer database. Export before updating and use a separate test profile for older versions.
 
 ## Build and test
 
