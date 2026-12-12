@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+.env*
+*.key
+*.pem
+*duolingo*backup*.json
+*chess-matches*.json
+*PRIVATE*.json
+*.har
+screenshots/

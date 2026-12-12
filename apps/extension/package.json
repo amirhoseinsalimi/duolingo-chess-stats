@@ -1,0 +1,15 @@
+{
+  "name": "@dcs/extension",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@dcs/shared": "workspace:*",
+    "@dcs/browser": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.24",
+    "@tailwindcss/vite": "^4.3.5",
+    "vite": "^7.1.5"
+  }
+}

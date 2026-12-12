@@ -1,0 +1,133 @@
+import { describe, it, expect } from 'vitest';
+import { analyze, filterSchema, sortGames, type Match } from '../../packages/shared/src';
+import { game, now } from './fixtures';
+const rows = [
+  game(0, { userEloAfter: 810, userEloDelta: 10 }),
+  game(1, { outcome: 'draw', playerColor: 'black', userEloAfter: 810, userEloDelta: 0 }),
+  game(2, { outcome: 'loss', userEloAfter: 790, userEloDelta: -20 }),
+  game(3, { playerColor: 'black', opponentKind: 'oscar', opponentId: null, opponentName: null }),
+  game(4, { opponentElo: 1000 }),
+];
+const run = (games: Match[] = rows, filters = {}, window = 2) =>
+  analyze(games, filters, now, [], window);
+describe('filtered analytics', () => {
+  it('shows underlying rates when filtering results and recomputes other stats', () => {
+    const a = run(rows, { outcome: 'win' });
+    expect(a.summary.total).toBe(3);
+    expect(a.rateScope).toMatchObject({ total: 5, winRate: 60, drawRate: 20, lossRate: 20 });
+    expect(a.daily).toHaveLength(3);
+    expect(a.facts.win.length).toBe(3);
+  });
+  it('searches and combines inclusive local dates, opponent and color', () => {
+    const a = run(rows, {
+      date: { preset: 'custom', start: '2026-03-25', end: '2026-03-26' },
+      opponent: 'human',
+      search: 'oscAR',
+      color: 'white',
+    });
+    expect(a.games.map((m) => m.matchId)).toEqual(['game-2']);
+    expect(run(rows, { opponent: 'oscar', search: 'Oscar' }).summary.total).toBe(1);
+    expect(run(rows, { date: { preset: 'single', start: '2026-03-24' } }).summary.total).toBe(1);
+    expect(() =>
+      filterSchema.parse({ date: { preset: 'custom', start: '2026-02-01', end: '2026-01-01' } }),
+    ).toThrow();
+  });
+  it.each([
+    ['today', 1],
+    ['7d', 6],
+    ['30d', 7],
+    ['90d', 7],
+    ['year', 7],
+    ['all', 8],
+  ])('handles %s across DST and excludes undated games except All Time', (preset, total) => {
+    const list = [
+      ...rows,
+      game(6),
+      game(-1),
+      game(1, { playedAt: null, playedAtPrecision: 'unknown' }),
+    ];
+    expect(run(list, { date: { preset } }).summary.total).toBe(total);
+  });
+  it('respects local midnight and calendar-day streaks across a DST change', () => {
+    const dates = [28, 29, 30].map((day) => new Date(2026, 2, day, 0, 1).toISOString());
+    const a = run(dates.map((playedAt, i) => game(i, { playedAt })));
+    expect(a.daily.map((d) => d.key)).toEqual(['2026-03-28', '2026-03-29', '2026-03-30']);
+    expect(a.facts.daily.length).toBe(3);
+  });
+  it('computes streaks, rivals, Elo and rolling windows chronologically', () => {
+    const a = run([...rows].reverse());
+    expect(a.facts).toMatchObject({
+      win: { length: 2 },
+      loss: { length: 1 },
+      unbeaten: { length: 2, start: rows[3]?.playedAt },
+      currentWins: 2,
+      daily: { length: 5 },
+      frequentHuman: { total: 4, wins: 2 },
+      highestBeaten: { opponentElo: 1000 },
+      betterColor: 'white',
+      biggestGain: { userEloDelta: 10 },
+      biggestSwing: { userEloDelta: -20 },
+    });
+    expect(a.summary).toMatchObject({ netElo: -10, peakElo: 810, lowestElo: 790 });
+    expect(a.byColor.black).toMatchObject({ total: 2, drawRate: 50 });
+    expect(a.byOpponent.oscar.wins).toBe(1);
+    expect(a.rolling.map((p) => p.winRate)).toEqual([100, 50, 0, 50, 100]);
+    expect(a.elo.daily).toHaveLength(3);
+    expect(a.elo.byColor.black).toHaveLength(1);
+    expect(a.elo.byOpponent.human).toHaveLength(3);
+    expect(a.monthly[0]).toMatchObject({ wins: 3, losses: 1, draws: 1 });
+    expect(a.weekly).toHaveLength(1);
+    expect(a.facts.bestWeekday).toBeNull();
+  });
+  it('uses last daily rating and at least three games per best weekday', () => {
+    const a = run([
+      game(0, { userEloAfter: 700 }),
+      game(1, { playedAt: '2026-03-24T13:00:00.000Z', userEloAfter: 720 }),
+      game(2, { playedAt: '2026-03-24T14:00:00.000Z', userEloAfter: 735 }),
+    ]);
+    expect(a.elo.daily[0]?.elo).toBe(735);
+    expect(a.summary.netElo).toBe(35);
+    expect(a.facts.bestWeekday?.total).toBe(3);
+    expect(a.facts.mostActive?.total).toBe(3);
+  });
+  it('keeps global sync observations separate from match-specific filters', () => {
+    const snaps = [
+      { accountId: '1', observedAt: now, elo: 810 },
+      { accountId: '1', observedAt: '2026-03-29T12:00:00.000Z', elo: 800 },
+    ];
+    const a = analyze([game(0)], {}, now, snaps);
+    expect(a.observations.latest?.elo).toBe(810);
+    expect(a.observations.change).toBe(10);
+    expect(a.elo.series).toEqual([]);
+    expect(a.summary.netElo).toBeNull();
+    expect(analyze([game(0)], { color: 'black' }, now, snaps).observations.series).toEqual([]);
+    expect(() => analyze(rows, {}, now, [{ ...snaps[0]!, accountId: '2' }])).toThrow();
+  });
+  it('handles sparse records and sorts missing Elo last', () => {
+    expect(run([]).summary).toMatchObject({ total: 0, winRate: 0, peakElo: null });
+    expect(run([game(1)]).facts.betterColor).toBeNull();
+    expect(sortGames(rows, 'lowest')[0]?.userEloAfter).toBe(790);
+    expect(sortGames(rows, 'loss')[0]?.userEloDelta).toBe(-20);
+    expect(sortGames(rows, 'gain')[0]?.userEloDelta).toBe(10);
+    expect(() => run(rows, {}, 0)).toThrow();
+  });
+});
+it('keeps unknown dates out of streaks, rolling series and inferred calendar totals', () => {
+  const undated = game(0, { playedAt: null, playedAtPrecision: 'unknown', outcome: 'loss' });
+  const a = run([game(1), undated]);
+  expect(a.undated).toBe(1);
+  expect(a.summary.total).toBe(2);
+  expect(a.facts.currentWins).toBe(1);
+  expect(a.rolling).toHaveLength(1);
+  expect(a.daily).toHaveLength(1);
+});
+it('calculates deltas only when the same game has both ratings', () => {
+  const a = run([
+    game(1, { userEloAfter: 830 }),
+    game(2, { userEloBefore: 830, userEloAfter: 855 }),
+    game(3, { userEloAfter: 845 }),
+  ]);
+  expect(a.facts.biggestDayGain?.netElo).toBe(25);
+  expect(a.facts.biggestGain?.userEloDelta).toBe(25);
+  expect(a.games[2]?.userEloDelta).toBeNull();
+});

@@ -1,0 +1,14 @@
+{
+  "name": "@dcs/shared",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme/duolingo-design-tokens.css",
+    "./product": "./src/product.ts"
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  }
+}

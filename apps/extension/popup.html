@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Duolingo Chess Stats</title>
+    <script src="/theme-init.js"></script>
+    <link rel="stylesheet" href="./src/popup/style.css" />
+    <script type="module" src="./src/popup/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="./icons/48.png" width="38" height="38" alt="" />
+        <div>
+          <h1>Chess Stats</h1>
+          <p id="account" dir="auto">Duolingo</p>
+        </div>
+        <small id="version"></small>
+      </header>
+      <section aria-label="Local history">
+        <dl>
+          <div>
+            <dt>Matches</dt>
+            <dd id="stored">—</dd>
+          </div>
+          <div>
+            <dt>Latest Elo</dt>
+            <dd id="elo">—</dd>
+          </div>
+        </dl>
+        <p class="last">Last sync <time id="last">—</time></p>
+      </section>
+      <div role="status">
+        <strong id="status">Connecting…</strong>
+        <p id="detail"></p>
+        <progress id="depth" aria-label="Scroll depth" max="100" hidden></progress>
+      </div>
+      <div class="controls">
+        <button id="new" disabled>Sync New</button>
+        <button id="full" disabled>Full Sync</button>
+        <button id="stop" disabled hidden>Stop</button>
+      </div>
+      <button id="open" disabled>Open Chess Stats <span aria-hidden="true">↗</span></button>
+    </main>
+  </body>
+</html>

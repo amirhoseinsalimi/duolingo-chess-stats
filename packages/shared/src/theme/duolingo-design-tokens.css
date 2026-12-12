@@ -1,0 +1,86 @@
+@font-face {
+  font-family: Nunito;
+  src: url('./nunito.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --line: #e5e5e5;
+  --ink: #4b4b4b;
+  --muted: #65676a;
+  --tint: #f7f7f7;
+  --hare: #afafaf;
+  --macaw: #1cb0f6;
+  --blue: #086c9b;
+  --sky: #ddf4ff;
+  --skyEdge: #84d8ff;
+  --green: #58cc02;
+  --lip: #429b00;
+  --leaf: #347900;
+  --pale: #e7ffc9;
+  --red: #ff4b4b;
+  --warning: #b32931;
+  --rose: #ffeded;
+  --fox: #ff9600;
+  --gold: #ffc700;
+  --purple: #ce82ff;
+  --radius: 16px;
+  --button-radius: 14px;
+  --press: 4px;
+  --font: Nunito, ui-rounded, system-ui, sans-serif;
+  --rail: 254px;
+  --gap: 20px;
+  --label: 800 14px/1.2 var(--font);
+  --title: 900 22px/1.25 var(--font);
+  --border: 2px solid var(--line);
+  --shadow: 0 var(--press) 0 var(--line);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #131f24;
+  --line: #37464f;
+  --ink: #f1f7fb;
+  --muted: #bacbd3;
+  --tint: #202f36;
+  --hare: #52656d;
+  --macaw: #49c0f8;
+  --blue: #65ceff;
+  --sky: #16394b;
+  --skyEdge: #3f85a7;
+  --green: #93d333;
+  --lip: #659e15;
+  --leaf: #a2e66c;
+  --pale: #263f21;
+  --red: #ee5555;
+  --warning: #ff9393;
+  --rose: #492731;
+  --fox: #ffab33;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #131f24;
+    --line: #37464f;
+    --ink: #f1f7fb;
+    --muted: #bacbd3;
+    --tint: #202f36;
+    --hare: #52656d;
+    --macaw: #49c0f8;
+    --blue: #65ceff;
+    --sky: #16394b;
+    --skyEdge: #3f85a7;
+    --green: #93d333;
+    --lip: #659e15;
+    --leaf: #a2e66c;
+    --pale: #263f21;
+    --red: #ee5555;
+    --warning: #ff9393;
+    --rose: #492731;
+    --fox: #ffab33;
+  }
+}

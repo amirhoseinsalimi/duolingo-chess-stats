@@ -1,0 +1,18 @@
+{
+  "name": "@dcs/browser",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./repository": "./src/repository.ts",
+    "./messages": "./src/messages.ts",
+    "./client": "./src/client.ts"
+  },
+  "dependencies": {
+    "@dcs/shared": "workspace:*",
+    "idb": "^8.0.3"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.24"
+  }
+}

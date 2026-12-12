@@ -1,0 +1,33 @@
+{
+  "name": "duolingo-chess-stats",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "typecheck": "tsc -p packages/shared && tsc -p packages/browser && tsc -p apps/app && tsc -p apps/extension && tsc -p tests",
+    "lint": "eslint . --max-warnings 0",
+    "build": "node apps/extension/build.mjs",
+    "test": "vitest run",
+    "test:dashboard": "node tests/phase4/dashboard.mjs",
+    "test:chromium": "node tests/phase3/chromium.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.35.0",
+    "@types/node": "^22.18.0",
+    "axe-core": "^4.10.3",
+    "eslint": "^9.35.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "fake-indexeddb": "^6.2.4",
+    "jsdom": "^27.0.0",
+    "msw": "^2.11.3",
+    "playwright-core": "1.63.0",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.44.0",
+    "vitest": "^4.0.0"
+  }
+}
