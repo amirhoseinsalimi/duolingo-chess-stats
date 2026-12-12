@@ -13,7 +13,7 @@
 
 ### URL inventory
 
-- Navigation and capture use `www.duolingo.com`. Extension pages restrict images to packaged assets.
+- Navigation and capture use `www.duolingo.com`. Profile pictures may load from `d35aaqx5ub95lt.cloudfront.net` and `d3gq3s1iyyx31w.cloudfront.net`. No additional host permissions are required.
 - React includes `react.dev` diagnostic references and `www.w3.org` namespace identifiers. Zod includes `json-schema.org` identifiers and an IPv6 URL parsing template. The Nunito license mentions `github.com` and `scripts.sil.org`. These strings generate no requests by themselves.
 - `tests/security/bundle.test.ts` checks literal URLs by file. Review new references before changing the list. A literal scan cannot reveal all constructed URLs. Check the extension page CSP and browser network tests too.
 
@@ -24,11 +24,11 @@
 - Treat page data as untrusted. A script on the page could imitate a page event. Validation limits accepted fields and checks account consistency. It cannot prove a game happened. DOM fallback needs a stable identity. Rows without enough information cannot safely be deduplicated.
 - `packages/shared` contains Zod contracts, text and URL checks, normalization, filters, analytics, backup validation and ports. Plausible Unix seconds in recognized IDs give estimated dates. The exact event represented is unknown. The repository applies the same inference to older undated Oscar records on read and export without rewriting the original records.
 - `packages/browser` implements messaging and IndexedDB access. In `duo-chess-local-db`, account and match IDs identify games. Account and observation time identify Elo samples. Each saved batch survives a stopped sync. JSON imports are limited to 50 MB and 50,000 games. Replace affects accounts included in the backup.
-- `apps/app` renders the dashboard with React and SVG from local records. The extension page policy blocks network connections and plugins, restricts scripts, styles and fonts to packaged assets, and limits images to the extension itself. Never commit live captures, exports, keys or profile data. Use synthetic fixtures only.
+- `apps/app` renders the dashboard with React and SVG from local records. The extension page policy blocks network connections and plugins, restricts scripts, styles and fonts to packaged assets, and limits images to the extension and the two image hosts. Never commit live captures, exports, keys or profile data. Use synthetic fixtures only.
 
 ## Storage upgrades
 
-Opening 0.2.0 upgrades IndexedDB from version 1 to 2. A single upgrade transaction clears existing avatar URLs and saved search strings. The JSON backup format stays at version 1. Older builds cannot open a newer database. Export before updating and use a separate test profile for older versions.
+Opening 0.2.x upgrades IndexedDB from version 1 to 2. Version 0.2.0 removed saved picture URLs. Version 0.2.1 preserves validated URLs on direct upgrades and clears saved search strings. Run Full Sync after 0.2.0 or a backup restore to refill missing pictures. The JSON backup format stays at version 1. Older builds cannot open a newer database. Export before updating and use a separate test profile for older versions.
 
 ## Build and test
 
@@ -50,3 +50,9 @@ For a live smoke test, open the popup twice and check that one dashboard remains
 - **No keyboard binding** — Chrome can leave the suggested binding blank. Assign Open Chess Stats at `chrome://extensions/shortcuts` or use the popup. For the address bar, type `dchess`, press Tab, type `open` and press Enter.
 - **Sync paused or stopped** — Use the separate window action in the progress banner or return to the history tab. Check the signed-in account and chess enrollment. For 401 or 403, restore normal site access. For 429, wait before trying again. There is no automatic retry. A changed page or unrecognized response may require updating the capture code.
 - **Unexpected totals** — Check the selected account and clear filters. Run Full Sync for missing older history. Estimated dates can move across day boundaries in different time zones. Elo charts need observations from more than one sync to show change.
+
+## Contributing
+
+Use synthetic data for every test and screenshot. Run the checks above and explain any permission or data changes in your pull request. Use Conventional Commits. The [release guide](RELEASE.md) covers packaging. The build includes the Nunito font license and third-party notices.
+
+To refresh the README images, run `DCS_SHOTS=/tmp/dcs-shots pnpm test:dashboard` after creating the temporary directory. Review `overview.png`, `facts.png` and `dark.png` before copying them into `docs/images`.

@@ -22,7 +22,9 @@ When you start sync, the isolated script reads match rows, watches for sign-in a
 | Opponent searches | Filter displayed games | Dashboard memory |
 | Exports | User-requested backup or analysis | Files remain until you delete them |
 
-The app does not fetch remote avatars. Upgrading from 0.1.x removes old avatar URLs and saved search text from the database. Legacy backups are validated and those fields discarded on import. Imported records can include optional game metadata and review links. The extension does not encrypt local records, JSON or CSV. A full backup contains all saved accounts. Match IDs can themselves contain player IDs.
+Sync saves validated opponent picture URLs locally. By default, visible game rows load pictures from `d35aaqx5ub95lt.cloudfront.net` or `d3gq3s1iyyx31w.cloudfront.net`. Image requests omit the referring page. The image host can see the requested URL, IP address and normal browser request metadata. Turn off **Show profile pictures** in **Sync & Backup** to stop dashboard picture requests and display initials. This setting does not delete saved URLs or affect Duolingo’s website. Picture URLs and typed searches are excluded from exports and discarded from imports.
+
+Imported records can include optional game metadata and review links. The extension does not encrypt local records, JSON or CSV. A full backup contains all saved accounts. Match IDs can themselves contain player IDs.
 
 **Deletion.** Remove the extension in Chrome to delete its local database and settings. Signing out or disabling the extension leaves history in place. Delete downloaded backups and other copies separately. Removal has no effect on Duolingo's own records.
 
@@ -30,7 +32,7 @@ The app does not fetch remote avatars. Upgrading from 0.1.x removes old avatar U
 
 1. Review [the manifest](apps/extension/manifest.json), [response projection](apps/extension/src/content/network.ts), [worker checks](apps/extension/src/background/worker.ts) and [repository](packages/browser/src/repository.ts). The manifest key is public. A matching extension ID alone does not establish authorship.
 2. Follow the [build and audit instructions](docs/TECHNICAL.md). Compare extracted release files with your local build. Use a clean Chrome profile for testing.
-3. Open DevTools on the dashboard and reload with Network recording. The extension should load packaged assets only. Check the separate Duolingo page independently. Expect site traffic there.
+3. Open DevTools on the dashboard and reload with Network recording. With pictures off, expect only packaged assets. With pictures on, inspect the allowed image requests too. Check the separate Duolingo page independently. Expect site traffic there.
 4. Inspect IndexedDB under Application. Avoid sharing screenshots showing identifiers. Verify a backup locally with synthetic records before relying on it.
 
 The page and its scripts are outside the extension's trust boundary. Page messages and imported records can be inaccurate. Validation cannot authenticate a game. Security checks reduce risk and do not provide an independent audit or a guarantee. For background on the permission model, see [Chrome's extension security guidance](https://developer.chrome.com/docs/extensions/develop/security-privacy/stay-secure) and [storage reference](https://developer.chrome.com/docs/extensions/reference/api/storage).
