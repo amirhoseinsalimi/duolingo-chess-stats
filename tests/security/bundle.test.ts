@@ -46,3 +46,10 @@ it('keeps the manifest and workspace releases in lockstep', () => {
     expect(JSON.parse(readFileSync(dir + '/package.json', 'utf8')).version, dir).toBe(version);
   }
 });
+it('distributes project, font and bundled dependency licenses', () => {
+  expect(readFileSync(dist + 'LICENSE', 'utf8')).toEqual(readFileSync('LICENSE', 'utf8'));
+  expect(readFileSync(dist + 'Nunito-OFL.txt', 'utf8')).toContain('SIL OPEN FONT LICENSE');
+  const licenses = readFileSync(dist + 'THIRD-PARTY-NOTICES.txt', 'utf8');
+  for (const name of ['react', 'react-dom', 'idb', 'zod', '@radix-ui/react-dialog', 'tailwindcss'])
+    expect(licenses).toContain(name + '@');
+});

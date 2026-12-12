@@ -1,6 +1,7 @@
 {
   "name": "@dcs/app",
   "version": "0.1.2",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "dependencies": {

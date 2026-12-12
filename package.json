@@ -1,6 +1,7 @@
 {
   "name": "duolingo-chess-stats",
   "version": "0.1.2",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.8.1",

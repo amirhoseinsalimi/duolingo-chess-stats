@@ -1,3 +1,4 @@
+import { collectNotices, writeNotices } from './notices.mjs';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { URL, fileURLToPath } from 'node:url';
@@ -18,7 +19,7 @@ const cleanDocs = {
   },
 };
 const common = {
-  plugins: [cleanDocs],
+  plugins: [collectNotices, cleanDocs],
   configFile: false,
   base: './',
   logLevel: 'warn',
@@ -59,7 +60,7 @@ for (const [root, name] of [
     ...common,
     root,
     publicDir: join(app, 'public'),
-    plugins: root === app ? [cleanDocs, tailwind()] : [cleanDocs],
+    plugins: root === app ? [collectNotices, cleanDocs, tailwind()] : [collectNotices, cleanDocs],
     build: {
       ...options,
       copyPublicDir: root === app,
@@ -74,3 +75,5 @@ for (const [root, name] of [
     },
   });
 }
+
+await writeNotices(extension, outDir);
