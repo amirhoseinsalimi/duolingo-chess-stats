@@ -227,3 +227,17 @@ it('shows adaptive Elo separately from the Oscar bot name and numeric human rati
   await user.click(screen.getByRole('button', { name: /Oscar.*Bot.*Adaptive Elo/ }));
   expect(screen.getByRole('dialog').textContent).toContain('Adaptive Elo');
 });
+it('explains sync and privacy before the first import and restores focus on Escape', async () => {
+  show();
+  await screen.findByText('Sync My Chess Matches');
+  const faq = button('Privacy FAQ');
+  await user.click(faq);
+  const dialog = await screen.findByRole('dialog', { name: 'Privacy FAQ' });
+  const disclosure = screen.getByText('Can you see my password or cookies?');
+  await user.click(disclosure);
+  expect(disclosure.closest('details')?.open).toBe(true);
+  expect(dialog.textContent).toContain('unencrypted');
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(document.activeElement).toBe(faq);
+});

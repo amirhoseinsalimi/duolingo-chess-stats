@@ -1150,3 +1150,54 @@ select optgroup {
     margin-left: 8px;
   }
 }
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.page-title .privacy-trigger {
+  font-size: 12px;
+  min-height: 32px;
+  gap: 4px;
+}
+.faq {
+  width: min(580px, 94%);
+  overscroll-behavior: contain;
+}
+.faq {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.faq .row {
+  padding: 4px 0;
+  flex-shrink: 0;
+}
+.faq-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+}
+.faq p {
+  font-size: 15px;
+  line-height: 1.55;
+  padding-bottom: 14px;
+}
+.faq details {
+  border-top: var(--border);
+}
+.faq summary {
+  padding: 14px 0;
+  color: var(--ink);
+  font-weight: 900;
+}
+.faq details[open] summary {
+  color: var(--blue);
+}
+.faq summary:focus-visible,
+.date-hint summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}

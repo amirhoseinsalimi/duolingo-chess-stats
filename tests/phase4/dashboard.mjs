@@ -83,6 +83,11 @@ try {
   }
   await p.getByText('Sync My Chess Matches').waitFor();
   await check('welcome');
+  await click('Privacy FAQ');
+  await p.getByText('Why does Chrome warn about access to Duolingo?').click();
+  await check('privacy');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.getByRole('dialog').count(), 0);
   await p.locator('input[type=file]').setInputFiles({
     name: 'sample.json',
     mimeType: 'application/json',
@@ -167,6 +172,10 @@ try {
   await p.setViewportSize({ width: 320, height: 680 });
   await click('Overview');
   await check('narrow');
+  await click('Privacy FAQ');
+  await p.getByText('Are backups safe to share?').click();
+  await check('mobile-privacy');
+  await click('Close');
   await p.setViewportSize({ width: 820, height: 900 });
   await click('Overview');
   await check('tablet');

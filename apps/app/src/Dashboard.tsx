@@ -1,3 +1,4 @@
+import { Privacy } from './Privacy';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   analyze,
@@ -249,7 +250,10 @@ export function Dashboard({ db, bridge }: Props) {
       <main>
         <header className="top">
           <div>
-            <h1>{view}</h1>
+            <div className="page-title">
+              <h1>{view}</h1>
+              <Privacy />
+            </div>
             {ready && data && <p>{total(stored)} stored</p>}
           </div>
           <div className="actions">
