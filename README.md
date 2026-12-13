@@ -4,19 +4,11 @@
 
 Do you play more games as Black? When do you win most often? This Chrome extension turns your chess history into a dashboard where you can compare colors, track streaks, and see how you fare against the adaptive bot and other players.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark.png">
-  <img src="docs/images/overview.png" alt="Overview with a White and Black comparison, daily games and match results">
-</picture>
+![Overview showing match totals, rating, piece color, monthly games and match results in dark mode](docs/images/overview.png)
 
-*These beta screenshots predate the rename and use fictional players and sample games.*
+![Fun Facts showing streaks, better color, adaptive bot rivalry and frequent rivals in dark mode](docs/images/facts.png)
 
-<details>
-<summary>See the Fun Facts dashboard</summary>
-
-![Fun Facts showing streaks, the adaptive bot rivalry and rating records](docs/images/facts.png)
-
-</details>
+*Screenshots show your local statistics. Names and match details may identify players, so use synthetic data when sharing screenshots.*
 
 ## Disclaimer
 
@@ -28,12 +20,21 @@ Site changes can interrupt sync. Match times are estimates, and your Elo chart s
 
 ## Install
 
-The Chrome Web Store listing is planned for version 1.0.0. Until then, follow the developer-mode instructions below.
+Choose either installation path.
 
-1. Download the **extension ZIP** from [Releases](https://github.com/amirhoseinsalimi/duolingo-chess-stats/releases). Extract it to a folder you can keep. If a release isn’t available yet, follow the [build guide](docs/TECHNICAL.md#build-and-test).
-2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
+### Install a release
+
+1. Download the latest **extension ZIP** from [GitHub Releases](https://github.com/amirhoseinsalimi/duolingo-chess-stats/releases). Extract it to a folder you can keep.
+2. In Chrome, open `chrome://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked** and select the extracted folder containing `manifest.json`.
-4. Sign in to [Duolingo](https://www.duolingo.com/) in the same Chrome profile. Open the extension and choose **Full Sync**. Leave the history tab open while it loads.
+
+### Build it yourself
+
+1. Clone or download this repository and install [Node.js 22+](https://nodejs.org/) and [pnpm 12.8.1](https://pnpm.io/installation).
+2. From the repository root, run `pnpm install --frozen-lockfile`, then `pnpm build`.
+3. In Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `apps/extension/dist`.
+
+Sign in to [Duolingo](https://www.duolingo.com/) in the same Chrome profile. Open the extension and choose **Full Sync**. Leave the history tab open while it loads.
 
 Choose **Open Chess Statistics for Duolingo** to explore your games. After playing, use **Sync New**. You can find **FAQ** at the bottom of the sidebar and in the extension popup.
 
