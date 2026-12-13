@@ -1,6 +1,6 @@
 """Package an already built, reviewed checkout without author or local file metadata."""
 from hashlib import sha256
-from json import loads
+from json import dumps, loads
 from pathlib import Path
 from subprocess import check_output
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -36,6 +36,11 @@ def main():
     stem = "duolingo-chess-stats-" + loads(manifest)["version"]
     files = {f.relative_to(BUILD).as_posix(): f.read_bytes()
              for f in BUILD.rglob("*") if f.is_file() and not f.is_symlink()}
+    # Chrome Web Store rejects the development-only key field. Keep it in the
+    # unpacked build for a stable local ID, and omit it from the store ZIP.
+    store_manifest = loads(files["manifest.json"])
+    store_manifest.pop("key", None)
+    files["manifest.json"] = (dumps(store_manifest, indent=2) + "\n").encode()
     expected = {"app.html", "app.js", "manifest.json", "popup.html", "popup.js",
                 "theme-init.js", "observer.js", "relay.js", "worker.js", "LICENSE",
                 "Nunito-OFL.txt", "THIRD-PARTY-NOTICES.txt", "app/app.css", "popup/popup.css",
