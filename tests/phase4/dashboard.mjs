@@ -84,7 +84,7 @@ try {
   await p.getByText('Sync My Chess Matches').waitFor();
   await check('welcome');
   await click('FAQ');
-  await p.getByText('Why does Chrome warn about access to Duolingo?').click();
+  await p.getByText('Why does Chrome warn about site access?').click();
   await check('privacy');
   await p.keyboard.press('Escape');
   assert.equal(await p.getByRole('dialog').count(), 0);
@@ -152,7 +152,7 @@ try {
   await p.getByRole('combobox', { name: 'Outcome', exact: true }).selectOption('draw');
   await click('Sync & Backup');
   await check('backup');
-  await p.getByRole('checkbox', { name: /Return to Chess Stats/ }).check();
+  await p.getByRole('checkbox', { name: /Return to Chess Statistics/ }).check();
   await p.waitForFunction(() => document.querySelector('.return-option input').checked);
   const download = p.waitForEvent('download');
   await click('Export CSV');
@@ -170,6 +170,12 @@ try {
   await popup.goto('chrome-extension://kbkcjjackbeopmhlaiemgfdeejkebknk/popup.html');
   await popup.waitForSelector('#new:enabled');
   assert.equal(await popup.textContent('#stored'), '118');
+  assert.equal(await popup.title(), 'Chess Statistics for Duolingo');
+  assert(await popup.locator('header img').evaluate((img) => img.complete && img.naturalWidth === 48));
+  assert(await popup.locator('#open').evaluate((button) => button.scrollHeight === button.clientHeight));
+  assert.match(await popup.innerText('body'), /Free forever/);
+  assert.match(await popup.innerText('body'), /Use at your own risk/);
+  assert(await popup.evaluate(() => document.body.scrollHeight <= 600));
   assert.equal(await popup.locator('html').getAttribute('data-theme'), 'dark');
   await popup.click('#faq');
   await p.getByRole('dialog', { name: 'FAQ' }).waitFor();
@@ -195,7 +201,7 @@ try {
   await check('tablet');
   await p.setViewportSize({ width: 1366, height: 900 });
   await click('Sync & Backup');
-  assert(await p.getByRole('checkbox', { name: /Return to Chess Stats/ }).isChecked());
+  assert(await p.getByRole('checkbox', { name: /Return to Chess Statistics/ }).isChecked());
   const big = Array.from({ length: 5000 }, (_, i) => ({
     ...matches[i % matches.length],
     matchId: 'id' + i,

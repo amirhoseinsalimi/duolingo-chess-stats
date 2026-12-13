@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Duolingo Chess Stats</title>
+    <title>Chess Statistics for Duolingo</title>
     <script src="/theme-init.js"></script>
     <link rel="stylesheet" href="./src/popup/style.css" />
     <script type="module" src="./src/popup/main.ts"></script>
@@ -10,10 +10,10 @@
   <body>
     <main>
       <header>
-        <img src="./icons/48.png" width="38" height="38" alt="" />
+        <img src="./popup-icon.png" width="38" height="38" alt="" />
         <div>
-          <h1>Chess Stats</h1>
-          <p id="account" dir="auto">Duolingo</p>
+          <h1>Chess Statistics for Duolingo</h1>
+          <p id="account" dir="auto">Checking account…</p>
         </div>
         <small id="version"></small>
       </header>
@@ -35,12 +35,15 @@
         <p id="detail"></p>
         <progress id="depth" aria-label="Scroll depth" max="100" hidden></progress>
       </div>
+      <p class="notice"><strong>Independent · Free forever</strong><br />
+        Use at your own risk. Automated sync may violate the site’s terms and put your account at risk.
+      </p>
       <div class="controls">
         <button id="new" disabled>Sync New</button>
         <button id="full" disabled>Full Sync</button>
         <button id="stop" disabled hidden>Stop</button>
       </div>
-      <button id="open" disabled>Open Chess Stats <span aria-hidden="true">↗</span></button>
+      <button id="open" disabled>Open Dashboard <span aria-hidden="true">↗</span></button>
       <button id="faq" disabled>FAQ</button>
     </main>
   </body>

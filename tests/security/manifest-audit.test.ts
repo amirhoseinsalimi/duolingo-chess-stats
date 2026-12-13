@@ -10,6 +10,7 @@ it('protects private exports, credentials and build products from Git', () => {
   const patterns = read('.gitignore').split('\n');
   for (const pattern of [
     '*duolingo*backup*.json',
+    '*rook-ledger-backup*.json',
     '*chess-matches*.json',
     '*PRIVATE*.json',
     '.env*',
@@ -25,6 +26,7 @@ it.each(['', 'dist/'])('audits %smanifest.json and the pinned extension identity
   const file = base + dir + 'manifest.json';
   expect(existsSync(file), file).toBe(true);
   const manifest = JSON.parse(read(file));
+  expect(manifest.name).toBe('Chess Statistics for Duolingo');
   expect(manifest.manifest_version).toBe(3);
   expect(manifest.version).toBe(JSON.parse(read(base + 'package.json')).version);
   expect(manifest.permissions).toEqual(['storage']);

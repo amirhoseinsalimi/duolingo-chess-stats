@@ -1,6 +1,6 @@
 # Security and privacy
 
-Chess Stats is an independent Chrome extension. There is no project server, sign-in form, analytics SDK, advertising or remote error reporting. Anyone using the same Chrome profile can open the saved history. Use a separate profile on a shared device.
+Chess Statistics for Duolingo is an independent Chrome extension and will always be free. [Review the sync risks](README.md#disclaimer) before use. There is no project server, sign-in form, analytics SDK, advertising or remote error reporting. Anyone using the same Chrome profile can open the saved history. Use a separate profile on a shared device.
 
 ## What happens during sync
 
@@ -22,7 +22,7 @@ When you start sync, the isolated script reads match rows, watches for sign-in a
 | Opponent searches | Filter displayed games | Dashboard memory |
 | Exports | User-requested backup or analysis | Files remain until you delete them |
 
-Sync saves validated opponent picture URLs locally. By default, visible game rows load pictures from `d35aaqx5ub95lt.cloudfront.net` or `d3gq3s1iyyx31w.cloudfront.net`. Image requests omit the referring page. The image host can see the requested URL, IP address and normal browser request metadata. Turn off **Show profile pictures** in **Sync & Backup** to stop dashboard picture requests and display initials. This setting does not delete saved URLs or affect Duolingo’s website. Picture URLs and typed searches are excluded from exports and discarded from imports.
+Sync saves validated opponent picture URLs locally. By default, visible games against human opponents load pictures from `d35aaqx5ub95lt.cloudfront.net` or `d3gq3s1iyyx31w.cloudfront.net`. Image requests omit the referring page. The image host can see the requested URL, IP address and normal browser request metadata. Turn off **Show profile pictures** in **Sync & Backup** to stop dashboard picture requests and display initials. This setting does not delete saved URLs or affect Duolingo’s website. Picture URLs and typed searches are excluded from exports and discarded from imports.
 
 Imported records can include optional game metadata and review links. The extension does not encrypt local records, JSON or CSV. A full backup contains all saved accounts. Match IDs can themselves contain player IDs.
 

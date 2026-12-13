@@ -1,24 +1,62 @@
 {
   "manifest_version": 3,
-  "name": "Duolingo Chess Stats",
-  "version": "0.2.1",
+  "name": "Chess Statistics for Duolingo",
+  "description": "Track chess results, ratings and streaks in your browser. Independent and free forever.",
+  "version": "1.0.0",
   "minimum_chrome_version": "120",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzESFlaze94ShApueRsWhymm3QztSuuVMLHKdzi1UMQ1os4FbduE+J5YjxDM5uKJjeCBVjZRUvppK6nilo1XqrsqbYKQmFoX30G1cxsZrPD+AMkiGFqtLGgx7xf2SYLhm6alwiV9wBY311cBVcqpeV0NVAvqw+oTNzXLFNG5lOk5zpnNoJ5RiQTbLM1z99g0NrfgUUN7fUu19QqOOoPC+4zkuI4bGS8unrcCnlF3leuSpZtn69slvOVeT7y9zUdGlsheUvKMx1HUqI9WAfTFNwVbOCJMoVGTmVqm5bMiKSB7XL6lMg/UH48wH34rc6KI+NiC8ENm9orx7mFjnY5UzFQIDAQAB",
-  "permissions": ["storage"],
-  "host_permissions": ["https://www.duolingo.com/*"],
-  "action": {"default_popup": "popup.html"},
-  "icons": {"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png","128":"icons/128.png"},
-  "background": {"service_worker": "worker.js", "type": "module"},
-  "commands": {"open-stats":{"suggested_key":{"default":"Alt+Shift+C"},"description":"Open Chess Stats"}},
-  "omnibox": {"keyword":"dchess"},
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.duolingo.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "commands": {
+    "open-stats": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "Open Chess Statistics for Duolingo"
+    }
+  },
+  "omnibox": {
+    "keyword": "dchess"
+  },
   "content_scripts": [
     {
-      "matches":["https://www.duolingo.com/chess-matches","https://www.duolingo.com/chess-matches/*"],
-      "world":"MAIN","js":["observer.js"],"run_at":"document_start"
+      "matches": [
+        "https://www.duolingo.com/chess-matches",
+        "https://www.duolingo.com/chess-matches/*"
+      ],
+      "world": "MAIN",
+      "js": [
+        "observer.js"
+      ],
+      "run_at": "document_start"
     },
     {
-      "matches":["https://www.duolingo.com/chess-matches","https://www.duolingo.com/chess-matches/*"],
-      "world":"ISOLATED","js":["relay.js"],"run_at":"document_start"
+      "matches": [
+        "https://www.duolingo.com/chess-matches",
+        "https://www.duolingo.com/chess-matches/*"
+      ],
+      "world": "ISOLATED",
+      "js": [
+        "relay.js"
+      ],
+      "run_at": "document_start"
     }
   ],
   "content_security_policy": {

@@ -204,6 +204,7 @@ export function analyze(
         (!f.color || g.playerColor === f.color) &&
         (!f.opponent || g.opponentKind === f.opponent) &&
         (!search ||
+          (g.opponentKind === 'oscar' && 'adaptive bot'.includes(search)) ||
           (g.opponentName ?? (g.opponentKind === 'oscar' ? 'Oscar' : ''))
             .toLowerCase()
             .includes(search)) &&

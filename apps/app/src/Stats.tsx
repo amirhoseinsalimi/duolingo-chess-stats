@@ -109,10 +109,10 @@ export function Facts({ r }: { r: Report }) {
     ],
     [
       'target',
-      'Oscar rivalry',
+      'Adaptive bot rivalry',
       total(r.byOpponent.oscar.total),
       record(r.byOpponent.oscar) +
-        '\nWin rate vs. Oscar · ' +
+        '\nWin rate vs. Adaptive bot · ' +
         (r.byOpponent.oscar.total ? r.byOpponent.oscar.winRate + '%' : '—') +
         '\nvs. other players · ' +
         (r.byOpponent.human.total ? r.byOpponent.human.winRate + '%' : '—'),

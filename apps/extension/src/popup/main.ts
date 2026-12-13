@@ -40,7 +40,7 @@ function render(s: Status) {
       : s.phase === 'idle'
         ? 'Sync New checks your latest matches.'
         : s.phase === 'empty'
-          ? 'Play your first game in Duolingo.'
+          ? 'Play your first chess match, then sync again.'
           : number.format(s.scanned) + ' scanned · ' + number.format(s.added) + ' new',
   );
   depth.hidden = !active;

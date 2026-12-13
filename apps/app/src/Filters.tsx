@@ -75,7 +75,7 @@ export function FilterBar({
             {Object.entries(
               {
                 color: { '': 'Both colors', white: 'White', black: 'Black' },
-                opponent: { '': 'Everyone', oscar: 'Oscar', human: 'Other players' },
+                opponent: { '': 'Everyone', oscar: 'Adaptive bot', human: 'Other players' },
                 outcome: { '': 'All results', win: 'Win', loss: 'Loss', draw: 'Draw' },
               }[key],
             ).map(([v, t]) => (

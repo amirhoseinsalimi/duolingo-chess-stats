@@ -92,7 +92,7 @@ export function Transfer({ db, data, games, reload, intro, busy }: Props) {
       });
     } catch {
       setMessage(
-        'Invalid backup. Choose a Chess Stats JSON file under 50 MB with up to 50,000 matches.',
+        'Invalid backup. Choose a Chess Statistics for Duolingo JSON file under 50 MB with up to 50,000 matches.',
       );
     } finally {
       setWorking(false);
@@ -120,7 +120,7 @@ export function Transfer({ db, data, games, reload, intro, busy }: Props) {
       const day = localDay(now);
       if (kind === 'backup') {
         const text = await db.exportBackup(now.toISOString());
-        download(text, 'duolingo-chess-backup-' + day + '.json', 'application/json');
+        download(text, 'rook-ledger-backup-' + day + '.json', 'application/json');
         await db.markExported(
           parseBackup(text).accounts.map((p) => p.account.accountId),
           now.toISOString(),

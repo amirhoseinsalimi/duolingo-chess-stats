@@ -1,1 +1,1 @@
-export const productName = 'Duolingo Chess Stats';
+export const productName = 'Chess Statistics for Duolingo';

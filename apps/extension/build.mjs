@@ -31,6 +31,7 @@ await mkdir(outDir);
 for (const name of ['manifest.json', 'icons']) {
   await cp(join(extension, name), join(outDir, name), { recursive: true });
 }
+await cp(join(extension, 'icons/48.png'), join(outDir, 'popup-icon.png'));
 
 for (const [name, entry, format] of [
   ['worker', 'background/worker', 'es'],

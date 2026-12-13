@@ -5,7 +5,7 @@ export function DateHint() {
     <details className="date-hint">
       <summary>≈ How are dates estimated?</summary>
       <p>
-        Duolingo includes a Unix timestamp in the match ID. We show it in your local time zone. We
+        Some match IDs include a Unix timestamp. We show it in your local time zone. We
         don’t know whether it marks the start or end of play, so a game near midnight or a time
         boundary may fall in the neighboring period. Games without a usable date stay in all-time
         totals.

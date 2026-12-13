@@ -1,45 +1,44 @@
-# Release plan
+# Chrome Web Store release preparation
 
-## 0.2.1 · First public beta
+## Candidate
 
-Use **duolingo-chess-stats** for the GitHub repository. The release is an unpacked Chrome extension. Distribute the extension ZIP, source and checksums from a single tagged GitHub release. A Chrome Web Store release is a separate decision.
+- Product name: **Chess Statistics for Duolingo**
+- Publisher declaration: choose trader or non-trader based on the publisher’s actual purpose. A free personal project may be non-trader. Google requires an accurate self-declaration.
+- Proposed first listing version: 1.0.0, after final review and artwork refresh.
+- Price: free forever. No ads or paid features.
+- One-time Chrome Web Store developer registration fee: US$5.
 
-### 1. Prepare the public repository
+## Store listing draft
 
-- Keep the repository private during testing. Check the author name in LICENSE and your Git commit email before making it public. A push includes the author and committer fields of every ancestor. Use a GitHub-provided private email for new commits if desired.
-- For a clean first release, extract the reviewed source ZIP into a new directory. Initialize Git there, configure the intended author identity, review the files and commit with `feat: release local chess statistics for Duolingo`. This preserves the private development history separately. Alternatively, publish the existing history only after reviewing its contents and metadata.
-- Include README, LICENSE, SECURITY.md, the lockfile and the technical guide. Confirm GitHub private vulnerability reporting is enabled before inviting private reports. Remove personal screenshots, profile paths, exports, credentials, HAR files and signing material. Review the public tree and commit history before pushing.
-- Verify that the name, original icon, distribution method and sync behavior are appropriate under the current Duolingo terms and branding rules. The project makes no endorsement or account-safety claim.
+**Short description**
 
-### 2. Verify a clean checkout
+Track your chess results, ratings, streaks and opponents with a private dashboard stored in your browser.
 
-Use a fresh checkout with the pinned package manager. Complete [the build and browser tests](TECHNICAL.md#build-and-test), then run `pnpm audit`. The latter contacts the package registry with dependency metadata. Investigate any findings before release. Review permissions, URL inventory, licenses, and the migration from database version 1. Inspect both themes and test the FAQ with the keyboard.
+**Detailed description**
 
-Test the actual candidate in a separate Chrome profile. Check first launch, a user-initiated sync, cancellation, reload, duplicate detection, backup merge and recovery. Confirm ordinary history visits do not persist games. Verify the dashboard loads offline with initials. Test images with the setting enabled, then disable it and verify that all remaining dashboard requests use packaged assets. Do not share real match data with testers.
+Chess Statistics for Duolingo turns your chess match history into a personal dashboard. Compare results as White and Black, explore ratings and streaks, filter games, and back up your data.
 
-### 3. Package and publish
+Sync is started by you and uses the signed-in chess history page. Match history is saved in your Chrome profile. The extension has no project server, analytics, ads or paid features. Profile pictures are loaded from the chess service’s image hosts and can be disabled in settings.
 
-Set the same version across all manifests. Commit the tested tree with a Conventional Commit, then run the following locally from a clean Git checkout after building. Packaging needs Python 3.10+ and Git.
+This is an independent project with no affiliation, sponsorship or endorsement from Duolingo. Duolingo names and marks belong to their respective owners. Use at your own risk. Automated syncing may violate the service terms and could lead to account restrictions. Review those terms before syncing.
 
-```sh
-python3 scripts/package-release.py
-(cd dist && sha256sum -c duolingo-chess-stats-0.2.1-SHA256SUMS)
-```
+**Support URL**
 
-The extension ZIP has manifest.json at its root. The source ZIP contains the committed files without Git metadata. Extract the extension ZIP into a fresh folder and load it in Chrome. Compare the manifest and packaged file hashes with the reviewed build. Checksums detect changed files. Publish a signed tag or signed checksums if you have a verified signing identity.
+Use the GitHub issues page for support. Do not include real match exports or personal data in reports.
 
-Tag the tested public commit `v0.2.1`. Publish a GitHub prerelease with both ZIPs, the checksums, installation instructions and the limitations below. Open the public release page signed out and verify the downloads before announcing it. Share only synthetic screenshots and link to the release and security guide.
+**Privacy policy URL**
 
-### 4. Monitor and recover
+Publish `PRIVACY.md` in the public GitHub repository and link to that page in the store listing. The policy must match the extension’s actual data handling.
 
-For the first 48 hours check reports for sync failures, privacy concerns, migration problems and unexpected traffic. Ask only for versions, sanitized error codes and synthetic steps. If a serious issue appears, withdraw affected downloads, warn users and recommend disabling the extension while investigating. Disabling preserves data. Avoid uninstalling or opening a version 2 database with a 0.1.x build. Ship a tested forward fix with a new patch number and new hashes.
+## Before submission
 
-## Draft release notes
-
-Explore your chess results by opponent, color, time of day and consecutive color streaks. The date hint explains inferred times. Open FAQ at the bottom of the sidebar to learn exactly what stays in Chrome.
-
-This beta uses the signed-in Duolingo history page. Background tabs can slow down. The numeric part of a recognized match ID provides an estimated time. Historical per-game rating changes are unavailable. Opponent pictures load from Duolingo image hosts unless disabled. The extension requires access to www.duolingo.com and storage for sync progress. It has no project backend or telemetry.
-
-**Upgrading from 0.1.x** — Export a private JSON backup first. Reload the existing unpacked extension from the updated folder. The first open upgrades local storage and clears typed searches and preserves existing picture URLs. The prior build cannot open the newer database.
-
-**Upgrading from 0.2.0** — Run Full Sync once to restore profile pictures for existing matches. Backups exclude picture URLs.
+- Finish and review the v1.0.0 candidate, including the refreshed screenshots and 440×280 promotional tile.
+- Add `PRIVACY.md` and make the repository public before using its URL.
+- Confirm the publisher account has two-step verification and completed the US$5 registration.
+- Complete developer contact information and the trader/non-trader declaration accurately.
+- Upload the ZIP produced by `scripts/package-release.py`. Ensure `manifest.json` sits at the ZIP root.
+- Complete the store’s privacy disclosures. Explain that match and account information is read from the chess history page, stored locally, and not transmitted to project servers. Disclose remote player picture requests.
+- Justify the `storage` permission and `https://www.duolingo.com/*` host access. Explain that host access is used to locate, open and monitor the user’s history tab. The content scripts match only `/chess-matches`.
+- Provide reviewer steps using a test account if Google needs to exercise sync. Never share a personal account or real match data.
+- Test the final uploaded ZIP in a clean Chrome profile and verify the icon, popup, sync controls, offline dashboard and backup workflow.
+- Submit for review only after the Duolingo terms and branding risk has been consciously accepted. The warning in the listing does not grant permission or remove contractual risk.

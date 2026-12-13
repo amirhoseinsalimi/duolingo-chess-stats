@@ -47,7 +47,7 @@ For a live smoke test, open the popup twice and check that one dashboard remains
 ## Troubleshooting
 
 - **Updates** — Export JSON first. Rebuild, use Reload for this extension in `chrome://extensions`, then reopen the dashboard. Removing the extension can erase local history.
-- **No keyboard binding** — Chrome can leave the suggested binding blank. Assign Open Chess Stats at `chrome://extensions/shortcuts` or use the popup. For the address bar, type `dchess`, press Tab, type `open` and press Enter.
+- **No keyboard binding** — Chrome can leave the suggested binding blank. Assign Open Chess Statistics for Duolingo at `chrome://extensions/shortcuts` or use the popup. For the address bar, type `dchess`, press Tab, type `open` and press Enter.
 - **Sync paused or stopped** — Use the separate window action in the progress banner or return to the history tab. Check the signed-in account and chess enrollment. For 401 or 403, restore normal site access. For 429, wait before trying again. There is no automatic retry. A changed page or unrecognized response may require updating the capture code.
 - **Unexpected totals** — Check the selected account and clear filters. Run Full Sync for missing older history. Estimated dates can move across day boundaries in different time zones. Elo charts need observations from more than one sync to show change.
 

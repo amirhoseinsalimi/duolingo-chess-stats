@@ -26,7 +26,7 @@ describe('filtered analytics', () => {
       color: 'white',
     });
     expect(a.games.map((m) => m.matchId)).toEqual(['game-2']);
-    expect(run(rows, { opponent: 'oscar', search: 'Oscar' }).summary.total).toBe(1);
+    expect(run(rows, { opponent: 'oscar', search: 'Adaptive bot' }).summary.total).toBe(1);
     expect(run(rows, { date: { preset: 'single', start: '2026-03-24' } }).summary.total).toBe(1);
     expect(() =>
       filterSchema.parse({ date: { preset: 'custom', start: '2026-02-01', end: '2026-01-01' } }),

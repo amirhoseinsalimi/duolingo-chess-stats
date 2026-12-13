@@ -317,7 +317,7 @@ function Elo({ r }: { r: Report }) {
   const [split, setSplit] = useState('overall');
   const observed = !r.elo.series.length;
   const colorsBy = ['var(--macaw)', 'var(--purple)'];
-  const name = split === 'color' ? ['White', 'Black'] : ['Oscar', 'Other players'];
+  const name = split === 'color' ? ['White', 'Black'] : ['Adaptive bot', 'Other players'];
   const matchById = new Map(r.games.map((g) => [g.matchId, g]));
   const points: Point[] = observed
     ? (daily ? r.observations.daily : r.observations.series).map((p) => ({
@@ -367,7 +367,7 @@ function Elo({ r }: { r: Report }) {
             >
               <option value="overall">Overall</option>
               <option value="color">White vs. Black</option>
-              <option value="opponent">Oscar vs. Players</option>
+              <option value="opponent">Adaptive bot vs. Players</option>
             </select>
           )}
           <select
@@ -619,7 +619,7 @@ export function Charts({
         <Comparison
           title="By opponent"
           rows={[
-            ['Oscar', r.byOpponent.oscar],
+            ['Adaptive bot', r.byOpponent.oscar],
             ['Other players', r.byOpponent.human],
           ]}
         />

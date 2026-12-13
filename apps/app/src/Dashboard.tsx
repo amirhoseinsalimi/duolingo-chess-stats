@@ -1,5 +1,5 @@
 import { version } from '../package.json';
-import { Privacy } from './Privacy';
+import { Privacy, SyncNotice } from './Privacy';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   analyze,
@@ -136,7 +136,7 @@ export function Dashboard({ db, bridge }: Props) {
         if (alive && lastEvent.current === revision) setStatus(s);
       })
       .catch(() => {
-        if (alive) setError('Sync is unavailable. Reopen Chess Stats to reconnect.');
+        if (alive) setError('Sync is unavailable. Reopen Chess Statistics to reconnect.');
       });
     const clock = setInterval(() => setNow(new Date().toISOString()), 60000);
     return () => {
@@ -153,7 +153,7 @@ export function Dashboard({ db, bridge }: Props) {
       const state = await bridge.command(action);
       if (lastEvent.current === revision) update(state);
     } catch {
-      setError('Sync is unavailable. Reopen Chess Stats to reconnect.');
+      setError('Sync is unavailable. Reopen Chess Statistics to reconnect.');
     }
   }
   function preference(patch: Preferences) {
@@ -224,7 +224,7 @@ export function Dashboard({ db, bridge }: Props) {
       <aside>
         <div className="brand">
           <Icon name="rook" size={40} />
-          chess stats
+          Chess Statistics
         </div>
         <nav aria-label="Dashboard">
           {(Object.keys(tabs) as View[]).map((t) => (
@@ -288,7 +288,7 @@ export function Dashboard({ db, bridge }: Props) {
               <progress aria-label="Loading matches" />
               {status.hidden && (
                 <p>
-                  If importing slows down, keep Duolingo visible in a{' '}
+                  If importing slows down, keep match history visible in a{' '}
                   <button
                     className="link"
                     onClick={() =>
@@ -310,7 +310,7 @@ export function Dashboard({ db, bridge }: Props) {
           <section className="notice">
             <div>
               <h2>
-                {login ? 'Sign in to Duolingo' : enroll ? 'Start the Chess course' : 'Sync halted'}
+                {login ? 'Sign in on the chess site' : enroll ? 'Start the Chess course' : 'Sync halted'}
               </h2>
               <p>{reasons[reason]}</p>
             </div>
@@ -322,7 +322,7 @@ export function Dashboard({ db, bridge }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Open Duolingo
+                  Open chess site
                 </a>
               )}
               <button onClick={() => void sync(stored ? 'new' : 'full')}>
@@ -398,14 +398,15 @@ export function Dashboard({ db, bridge }: Props) {
                           });
                         }}
                       />
-                      Return to Chess Stats when sync finishes if I’m viewing match history
+                      Return to Chess Statistics when sync finishes if I’m viewing match history
                     </label>
                   )}
                   <p>Last sync · {account?.lastSyncAt ? date(account.lastSyncAt) : 'Never'}</p>
                   <p>
                     Sync New stops after 15 saved matches in a row. Full Sync checks your entire
-                    history. Both use the signed-in Duolingo account.
+                    history. Both use the signed-in account.
                   </p>
+                  <SyncNotice />
                   <div className="actions">{controls}</div>
                 </section>
                 <section className="card settings">
@@ -422,7 +423,7 @@ export function Dashboard({ db, bridge }: Props) {
                     Show profile pictures
                   </label>
                   <p>
-                    Pictures load from Duolingo’s image hosts. Turn this off to use initials. Run
+                    Player pictures load from external image hosts. Turn this off to use initials. Run
                     Full Sync to restore missing pictures for older games.
                   </p>
                 </section>
@@ -435,11 +436,12 @@ export function Dashboard({ db, bridge }: Props) {
                 <Knight />
                 {intro ? (
                   <>
-                    <h2>Meet your chess stats</h2>
+                    <h2>Welcome to Chess Statistics</h2>
                     <p>
                       See how you play, track your rating and uncover your best streaks with your
-                      Duolingo Chess history.
+                      match history.
                     </p>
+                    <SyncNotice />
                     <button className="primary" onClick={() => void sync('full')}>
                       <Icon name="refresh" size={22} />
                       Sync My Chess Matches

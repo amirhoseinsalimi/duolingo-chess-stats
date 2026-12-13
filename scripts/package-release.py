@@ -39,7 +39,7 @@ def main():
     expected = {"app.html", "app.js", "manifest.json", "popup.html", "popup.js",
                 "theme-init.js", "observer.js", "relay.js", "worker.js", "LICENSE",
                 "Nunito-OFL.txt", "THIRD-PARTY-NOTICES.txt", "app/app.css", "popup/popup.css",
-                "app/nunito.woff2", "popup/nunito.woff2",
+                "app/nunito.woff2", "popup/nunito.woff2", "popup-icon.png",
                 *(f"icons/{n}.png" for n in (16, 32, 48, 128))}
     if set(files) != expected:
         raise SystemExit(f"Review changed bundle entries {set(files) ^ expected}")

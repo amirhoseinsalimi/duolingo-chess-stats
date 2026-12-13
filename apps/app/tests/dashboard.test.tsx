@@ -87,7 +87,7 @@ it('offers a full sync and backup import on first launch, announces progress and
   expect(command).toHaveBeenCalledWith('stop');
 });
 it.each<[Reason, string]>([
-  ['NOT_LOGGED_IN', 'Sign in to Duolingo'],
+  ['NOT_LOGGED_IN', 'Sign in on the chess site'],
   ['CHESS_NOT_ENROLLED', 'Start the Chess course'],
   ['SCHEMA_DRIFT', 'Sync halted'],
   ['RATE_LIMIT_429', 'Sync halted'],
@@ -214,9 +214,15 @@ it('keeps an explicit daily grouping for long histories after reopening', async 
   await screen.findByText('2 matches stored');
   expect(group().value).toBe('daily');
 });
-it('shows adaptive Elo separately from the Oscar bot name and numeric human ratings', async () => {
+it('uses a neutral bot label and preserves human names and ratings', async () => {
   await db.save({ accountId: '1' }, [
-    game(0, { opponentKind: 'oscar', opponentName: null, opponentId: null, opponentElo: null }),
+    game(0, {
+      opponentKind: 'oscar',
+      opponentName: 'Oscar',
+      opponentId: null,
+      opponentElo: null,
+      opponentAvatarUrl: 'https://d3gq3s1iyyx31w.cloudfront.net/bot.png',
+    }),
     game(1, { opponentName: 'Oscar', opponentElo: 777 }),
   ]);
   show();
@@ -224,12 +230,17 @@ it('shows adaptive Elo separately from the Oscar bot name and numeric human rati
   expect(screen.getByRole('button', { name: /Oscar.*777 Elo/ })).toBeTruthy();
   await user.selectOptions(screen.getByLabelText('Opponent'), 'oscar');
   expect(screen.queryByRole('button', { name: /777 Elo/ })).toBeNull();
-  await user.click(screen.getByRole('button', { name: /Oscar.*Bot.*Adaptive Elo/ }));
+  const bot = screen.getByRole('button', { name: /Adaptive bot.*Adaptive Elo/ });
+  expect(bot.textContent).not.toContain('Oscar');
+  expect(bot.querySelector('img')).toBeNull();
+  await user.click(bot);
   expect(screen.getByRole('dialog').textContent).toContain('Adaptive Elo');
 });
 it('explains sync and privacy before the first import and restores focus on Escape', async () => {
   show();
   await screen.findByText('Sync My Chess Matches');
+  expect(screen.getByText(/Independent and free forever/)).toBeTruthy();
+  expect(screen.getByText(/Use at your own risk/)).toBeTruthy();
   const faq = button('FAQ');
   await user.click(faq);
   const dialog = await screen.findByRole('dialog', { name: 'FAQ' });

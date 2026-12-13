@@ -4,12 +4,9 @@ export type Summary = Report['summary'];
 export const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const sign = (value: number) => (value > 0 ? '+' + value : String(value));
 export const human = (m: Match) =>
-  m.opponentName ??
-  (m.opponentKind === 'oscar'
-    ? 'Oscar'
-    : m.opponentKind === 'other_bot'
-      ? 'Bot'
-      : 'Unknown player');
+  m.opponentKind === 'oscar'
+    ? 'Adaptive bot'
+    : m.opponentName ?? (m.opponentKind === 'other_bot' ? 'Bot' : 'Unknown player');
 export const pretty = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const full = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const short = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' });

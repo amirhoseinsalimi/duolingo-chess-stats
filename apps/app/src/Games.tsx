@@ -11,7 +11,7 @@ function opponentRating(g: Match) {
 
 function Avatar({ game: g, pictures }: { game: Match; pictures: boolean }) {
   const [failed, setFailed] = useState<string | null>(null);
-  const url = g.opponentAvatarUrl;
+  const url = g.opponentKind === 'human' ? g.opponentAvatarUrl : null;
   return (
     <span aria-hidden="true" className={'avatar ' + g.opponentKind}>
       {pictures && url && url !== failed && isAvatar(url) ? (
@@ -41,7 +41,7 @@ function Detail({ game: g }: { game: Match }) {
     ['Opponent', human(g)],
     [
       'Opponent type',
-      g.opponentKind === 'oscar' ? 'Oscar (bot)' : g.opponentKind === 'human' ? 'Player' : 'Bot',
+      g.opponentKind === 'human' ? 'Player' : 'Bot',
     ],
     ['Opponent ID', g.opponentId],
     ['Opponent rating', opponentRating(g)],
@@ -143,7 +143,6 @@ export function Games({
             <Avatar game={g} pictures={pictures} />
             <span className="opponent">
               <bdi>{human(g)}</bdi>
-              {g.opponentKind === 'oscar' && <small className="badge">Bot</small>}
               <small>
                 {opponentRating(g) && opponentRating(g) + ' · '}
                 <time title={g.playedAt ?? ''}>
