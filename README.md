@@ -10,13 +10,12 @@ Do you play more games as Black? When do you win most often? This Chrome extensi
 
 *Screenshots show your local statistics. Names and match details may identify players, so use synthetic data when sharing screenshots.*
 
-## Disclaimer
-
-**Use Chess Statistics for Duolingo at your own risk.** Sync automatically scrolls your signed-in match history and reads the results the site loads. This may violate the [site’s terms](https://www.duolingo.com/terms) and could lead to account restrictions. Review those terms before syncing.
-
-Chess Statistics for Duolingo is independent of Duolingo and has no affiliation, sponsorship or endorsement from it. The site’s name, logos and trademarks belong to their respective owners. Chess Statistics for Duolingo uses its own name and rook icon.
-
-Site changes can interrupt sync. Match times are estimates, and your Elo chart starts with ratings observed during sync.
+> [!WARNING]
+> **Use Chess Statistics for Duolingo at your own risk.** Sync automatically scrolls your signed-in match history and reads the results the site loads. This may violate the [site’s terms](https://www.duolingo.com/terms) and could lead to account restrictions. Review those terms before syncing.
+>
+> Chess Statistics for Duolingo is independent of Duolingo and has no affiliation, sponsorship or endorsement from it. The site’s name, logos and trademarks belong to their respective owners. Chess Statistics for Duolingo uses its own name and rook icon.
+>
+> Site changes can interrupt sync. Match times are estimates, and your Elo chart starts with ratings observed during sync.
 
 ## Install
 
