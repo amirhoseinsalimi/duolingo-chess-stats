@@ -397,9 +397,10 @@ export function Dashboard({ db, bridge }: Props) {
                     </select>
                   )}
                   {account && (
-                    <label className="return-option">
+                    <label className="switch-row">
                       <input
                         type="checkbox"
+                        role="switch"
                         checked={!!account.preferences.returnAfterSync}
                         onChange={(e) => {
                           const returnAfterSync = e.target.checked;
@@ -432,9 +433,10 @@ export function Dashboard({ db, bridge }: Props) {
                 </section>
                 <section className="card settings">
                   <h2>Profile pictures</h2>
-                  <label className="return-option">
+                  <label className="switch-row">
                     <input
                       type="checkbox"
+                      role="switch"
                       checked={pictures}
                       onChange={(e) => {
                         setPictures(e.target.checked);

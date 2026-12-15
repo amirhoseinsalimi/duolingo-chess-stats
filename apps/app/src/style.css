@@ -1025,7 +1025,7 @@ select optgroup {
 }
 .balance,
 .balance-counts,
-.return-option {
+.switch-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1040,16 +1040,60 @@ select optgroup {
   border-radius: 12px;
   background: var(--tint);
 }
-.return-option {
-  flex-wrap: nowrap;
+.switch-row {
+  width: 100%;
+  min-height: 44px;
+  flex-flow: row-reverse nowrap;
+  justify-content: space-between;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
   cursor: pointer;
 }
-.return-option input[type='checkbox'] {
-  min-height: 18px;
-  width: 18px;
-  height: 18px;
+.switch-row input[role='switch'] {
+  appearance: none;
   flex: none;
-  accent-color: var(--green);
+  width: 56px;
+  min-height: 0;
+  height: 24px;
+  margin: 4px 0;
+  border: none;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--line);
+  position: relative;
+}
+.switch-row input:checked {
+  background: var(--macaw);
+}
+.switch-row input::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 30px;
+  height: 32px;
+  border-radius: 8px;
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  background: var(--paper);
+}
+.switch-row input:checked::before {
+  transform: translateX(26px);
+  border-color: var(--macaw);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switch-row input::before {
+    transition: transform 150ms ease;
+  }
+}
+@media (forced-colors: active) {
+  .switch-row input[role='switch'] {
+    appearance: auto;
+  }
+  .switch-row input::before {
+    content: none;
+  }
 }
 .spinner {
   display: inline-block;

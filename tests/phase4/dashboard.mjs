@@ -156,8 +156,11 @@ try {
   await p.getByRole('combobox', { name: 'Outcome', exact: true }).selectOption('draw');
   await click('Sync & Backup');
   await check('backup');
-  await p.getByRole('checkbox', { name: /Return to Chess Statistics/ }).check();
-  await p.waitForFunction(() => document.querySelector('.return-option input').checked);
+  await p.getByRole('switch', { name: /Return to Chess Statistics/ }).check();
+  const pictures = p.getByRole('switch', { name: 'Show profile pictures' });
+  assert(await pictures.isChecked());
+  await pictures.press('Space');
+  assert.equal(await pictures.isChecked(), false);
   const download = p.waitForEvent('download');
   await click('Export CSV');
   const csv = await download;
@@ -193,6 +196,8 @@ try {
   await check('mobile-charts');
   await click('Games');
   await check('mobile-games');
+  await click('Sync & Backup');
+  await check('mobile-switches');
   await p.setViewportSize({ width: 320, height: 680 });
   await click('Overview');
   await check('narrow');
@@ -205,7 +210,8 @@ try {
   await check('tablet');
   await p.setViewportSize({ width: 1366, height: 900 });
   await click('Sync & Backup');
-  assert(await p.getByRole('checkbox', { name: /Return to Chess Statistics/ }).isChecked());
+  assert(await p.getByRole('switch', { name: /Return to Chess Statistics/ }).isChecked());
+  assert.equal(await pictures.isChecked(), false);
   const big = Array.from({ length: 5000 }, (_, i) => ({
     ...matches[i % matches.length],
     matchId: 'id' + i,
