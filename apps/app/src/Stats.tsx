@@ -83,7 +83,7 @@ export function SummaryCards({ r, count }: { r: Report; count: number }) {
 
 export function Facts({ r }: { r: Report }) {
   const f = r.facts;
-  function span(s: typeof f.win) {
+  function span(s: Pick<typeof f.win, 'start' | 'end'>) {
     return s.start === s.end && s.start
       ? date(s.start)
       : s.start && s.end
@@ -101,6 +101,15 @@ export function Facts({ r }: { r: Report }) {
       f.daily.length + (f.daily.length === 1 ? ' day' : ' days'),
       f.daily.length ? f.daily.start + ' – ' + f.daily.end : 'No dated games',
     ],
+    ...(['white', 'black'] as const).map((color) => {
+      const run = r.colorRuns[color];
+      return [
+        'pawn',
+        'Longest streak as ' + (color === 'white' ? 'White' : 'Black'),
+        total(run.longest),
+        span(run),
+      ] as const;
+    }),
     [
       'pawn',
       'Better color',

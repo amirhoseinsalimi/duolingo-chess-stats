@@ -143,29 +143,38 @@ function observations(series: Snapshot[]) {
 const absolute = (n: number | null) => (n === null ? null : Math.abs(n));
 
 function colorStreaks(history: readonly Match[], selected: readonly Match[]) {
-  const distribution = () => ({ longest: 0, counts: Array<number>(6).fill(0) });
+  const distribution = () => ({
+    longest: 0,
+    start: null as string | null,
+    end: null as string | null,
+    counts: Array<number>(6).fill(0),
+  });
   const runs = { white: distribution(), black: distribution() };
   const ids = new Set(selected.map((g) => g.matchId));
   let color: Match['playerColor'] = 'unknown',
     length = 0;
-  function finish() {
+  function finish(endExclusive: number) {
     if (color === 'unknown' || !length) return;
     const bucket = runs[color];
-    bucket.longest = Math.max(bucket.longest, length);
+    if (length >= bucket.longest) {
+      bucket.longest = length;
+      bucket.start = history[endExclusive - length]!.playedAt;
+      bucket.end = history[endExclusive - 1]!.playedAt;
+    }
     const index = Math.min(length, 6) - 1;
     bucket.counts[index] = (bucket.counts[index] ?? 0) + 1;
   }
   // Filtered-out games interrupt a run, even when only one color is selected.
-  for (const g of history) {
+  for (const [i, g] of history.entries()) {
     const next = g.playedAt && ids.has(g.matchId) ? g.playerColor : 'unknown';
     if (color !== next) {
-      finish();
+      finish(i);
       color = next;
       length = 0;
     }
     length++;
   }
-  finish();
+  finish(history.length);
   return runs;
 }
 

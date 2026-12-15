@@ -142,6 +142,10 @@ try {
   await slider.press('Home');
   await p.getByText(/712 Elo at sync/).waitFor();
   await click('Fun Facts');
+  for (const [color, length] of [['White', 3], ['Black', 4]]) {
+    const card = p.locator('.facts section').filter({ hasText: 'Longest streak as ' + color });
+    assert.equal(await card.locator('strong').textContent(), length + ' matches');
+  }
   await check('facts');
   await click('Games');
   await click('Next');

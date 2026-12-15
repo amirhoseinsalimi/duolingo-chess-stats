@@ -146,8 +146,18 @@ it('counts maximal color runs and never joins across filtered games or unknown c
     game(i, { playerColor, outcome: i === 2 ? 'loss' : 'win' }),
   );
   const a = run(games);
-  expect(a.colorRuns.white).toMatchObject({ longest: 2, counts: [2, 1, 0, 0, 0, 0] });
-  expect(a.colorRuns.black).toMatchObject({ longest: 2, counts: [1, 1, 0, 0, 0, 0] });
+  expect(a.colorRuns.white).toMatchObject({
+    longest: 2,
+    start: games[0]?.playedAt,
+    end: games[1]?.playedAt,
+    counts: [2, 1, 0, 0, 0, 0],
+  });
+  expect(a.colorRuns.black).toMatchObject({
+    longest: 2,
+    start: games[6]?.playedAt,
+    end: games[7]?.playedAt,
+    counts: [1, 1, 0, 0, 0, 0],
+  });
   expect(run(games, { color: 'white' }).colorRuns.white.longest).toBe(2);
   expect(run(games, { outcome: 'win' }).colorRuns.white.longest).toBe(2);
   expect(run(Array.from({ length: 9 }, (_, i) => game(i))).colorRuns.white).toMatchObject({
