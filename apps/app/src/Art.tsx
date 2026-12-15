@@ -65,6 +65,15 @@ const art = {
       <path fill="#fff" d="M8 7h8v8H8Zm16 0h8v8h-8Zm-8 8h8v8h-8Zm-8 8h8v8H8Zm16 0h8v8h-8Z" />
     </>
   ),
+  settings: (
+    <g fill="#89a5b4">
+      {[0, 45, 90, 135].map((angle) => (
+        <rect key={angle} x="16" y="1" width="8" height="38" rx="2" transform={`rotate(${angle} 20 20)`} />
+      ))}
+      <circle cx="20" cy="20" r="15" />
+      <circle cx="20" cy="20" r="7" fill="var(--paper)" stroke="#d8e6ed" strokeWidth="3" />
+    </g>
+  ),
   sync: (
     <>
       <path fill="#1cb0f6" d="M11 33a9 9 0 0 1-2-18 12 12 0 0 1 23 2 8 8 0 0 1-1 16Z" />

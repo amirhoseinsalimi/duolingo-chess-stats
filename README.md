@@ -39,7 +39,7 @@ Choose **Open Chess Statistics for Duolingo** to explore your games. After playi
 
 ## Privacy
 
-Your history stays in your Chrome profile. There’s no project server or telemetry. Sync uses the signed-in Duolingo website. Opponent pictures load from Duolingo’s image hosts by default. Turn off **Show profile pictures** under **Sync & Backup** to use initials.
+Your history stays in your Chrome profile. There’s no project server or telemetry. Sync uses the signed-in Duolingo website. Opponent pictures load from Duolingo’s image hosts by default. Turn off **Show profile pictures** under **Settings** to use initials.
 
 **Back up before uninstalling.** Removing the extension deletes its local history. Keep exports private because they can identify you and your opponents. See [Privacy and security](SECURITY.md) for details.
 

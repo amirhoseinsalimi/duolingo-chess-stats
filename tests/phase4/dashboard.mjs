@@ -83,6 +83,9 @@ try {
   }
   await p.getByText('Sync My Chess Matches').waitFor();
   await check('welcome');
+  await click('Settings');
+  assert.equal(await p.getByRole('switch').count(), 1);
+  await click('Overview');
   await click('FAQ');
   await p.getByText('Why does Chrome warn about site access?').click();
   await check('privacy');
@@ -156,11 +159,16 @@ try {
   await p.getByRole('combobox', { name: 'Outcome', exact: true }).selectOption('draw');
   await click('Sync & Backup');
   await check('backup');
+  assert.equal(await p.getByRole('switch').count(), 0);
+  await click('Settings');
+  await check('settings');
+  assert.equal(await p.locator('.filters, input[type=file]').count(), 0);
   await p.getByRole('switch', { name: /Return to Chess Statistics/ }).check();
   const pictures = p.getByRole('switch', { name: 'Show profile pictures' });
   assert(await pictures.isChecked());
   await pictures.press('Space');
   assert.equal(await pictures.isChecked(), false);
+  await click('Sync & Backup');
   const download = p.waitForEvent('download');
   await click('Export CSV');
   const csv = await download;
@@ -169,6 +177,7 @@ try {
     Buffer.concat(text).toString().split('\r\n').length,
     matches.filter((g) => g.outcome === 'draw').length + 1,
   );
+  await click('Settings');
   await p.getByLabel('Theme').selectOption('dark');
   await p.reload();
   await p.getByText('118 matches stored').waitFor();
@@ -196,7 +205,7 @@ try {
   await check('mobile-charts');
   await click('Games');
   await check('mobile-games');
-  await click('Sync & Backup');
+  await click('Settings');
   await check('mobile-switches');
   await p.setViewportSize({ width: 320, height: 680 });
   await click('Overview');
@@ -209,9 +218,10 @@ try {
   await click('Overview');
   await check('tablet');
   await p.setViewportSize({ width: 1366, height: 900 });
-  await click('Sync & Backup');
+  await click('Settings');
   assert(await p.getByRole('switch', { name: /Return to Chess Statistics/ }).isChecked());
   assert.equal(await pictures.isChecked(), false);
+  await click('Sync & Backup');
   const big = Array.from({ length: 5000 }, (_, i) => ({
     ...matches[i % matches.length],
     matchId: 'id' + i,

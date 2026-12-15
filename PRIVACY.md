@@ -18,7 +18,7 @@ You may export JSON or CSV backups. These files are unencrypted and can contain 
 
 Sync uses the chess website while you are signed in. The website receives the page requests made by your browser and controls what data the page loads. The extension does not read password values, cookie values, or authorization headers, and does not submit chess moves or change account settings.
 
-If profile pictures are enabled, the dashboard loads visible opponent images from `d35aaqx5ub95lt.cloudfront.net` or `d3gq3s1iyyx31w.cloudfront.net`. Those hosts receive normal image-request information, including your IP address and the requested image URL. Turn off **Show profile pictures** under **Sync & Backup** to stop these dashboard image requests.
+If profile pictures are enabled, the dashboard loads visible opponent images from `d35aaqx5ub95lt.cloudfront.net` or `d3gq3s1iyyx31w.cloudfront.net`. Those hosts receive normal image-request information, including your IP address and the requested image URL. Turn off **Show profile pictures** under **Settings** to stop these dashboard image requests.
 
 ## Retention and deletion
 

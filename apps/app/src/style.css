@@ -812,7 +812,7 @@ main {
   }
   nav {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 2px;
   }
   nav button {
@@ -1218,10 +1218,16 @@ select optgroup {
     margin-top: auto;
   }
 }
-@media (max-width: 380px) {
+@media (min-width: 381px) and (max-width: 430px) {
   nav button {
     font-size: 10px;
     letter-spacing: -0.3px;
+  }
+}
+@media (max-width: 380px) {
+  nav button {
+    font-size: 0;
+    gap: 0;
   }
 }
 .faq {

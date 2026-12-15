@@ -125,6 +125,7 @@ it('switches accounts and themes, opens game details and dismisses a backup remi
   await screen.findByText('3 matches stored');
   await user.click(button('Dismiss reminder'));
   await waitFor(async () => expect((await db.read('1')).account.dismissedAt).toBeTruthy());
+  await user.click(button('Settings'));
   await user.selectOptions(screen.getByLabelText('Theme'), 'dark');
   expect(document.documentElement.dataset.theme).toBe('dark');
   await user.click(button('Games'));
@@ -260,11 +261,11 @@ it('displays allowed pictures, supports initials and falls back on a failed imag
   const picture = () => document.querySelector<HTMLImageElement>('.game img');
   expect(picture()?.src).toBe(avatar);
   expect(picture()?.getAttribute('referrerpolicy')).toBe('no-referrer');
-  await user.click(button('Sync & Backup'));
+  await user.click(button('Settings'));
   await user.click(screen.getByLabelText('Show profile pictures'));
   await user.click(button('Games'));
   expect(picture()).toBeNull();
-  await user.click(button('Sync & Backup'));
+  await user.click(button('Settings'));
   await user.click(screen.getByLabelText('Show profile pictures'));
   await user.click(button('Games'));
   await act(async () => {

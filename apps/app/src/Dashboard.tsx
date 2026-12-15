@@ -28,6 +28,7 @@ const tabs = {
   'Fun Facts': 'star',
   Games: 'board',
   'Sync & Backup': 'sync',
+  Settings: 'settings',
 } as const;
 type View = keyof typeof tabs;
 type Theme = NonNullable<Preferences['theme']>;
@@ -222,6 +223,20 @@ export function Dashboard({ db, bridge }: Props) {
     },
     busy: active,
   };
+  const accountSelector = accounts.length > 1 && (
+    <select
+      aria-label="Account"
+      disabled={active}
+      value={account?.accountId}
+      onChange={(e) => void load(e.target.value)}
+    >
+      {accounts.map((a) => (
+        <option key={a.accountId} value={a.accountId}>
+          {a.username ?? a.accountId}
+        </option>
+      ))}
+    </select>
+  );
   const controls = active ? (
     <button className="danger" onClick={() => void sync('stop')}>
       Stop
@@ -272,18 +287,9 @@ export function Dashboard({ db, bridge }: Props) {
             <h1>{view}</h1>
             {ready && data && <p>{total(stored)} stored</p>}
           </div>
-          <div className="actions">
-            <select
-              aria-label="Theme"
-              value={theme}
-              onChange={(e) => appearance(e.target.value as Theme)}
-            >
-              <option value="auto">System default</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-            {stored > 0 && view !== 'Sync & Backup' && controls}
-          </div>
+          {stored > 0 && view !== 'Sync & Backup' && view !== 'Settings' && (
+            <div className="actions">{controls}</div>
+          )}
         </header>
         {captured !== undefined && (
           <div className="notice sync-toast" role="status">
@@ -324,7 +330,7 @@ export function Dashboard({ db, bridge }: Props) {
                 </p>
               )}
             </div>
-            {!stored && view !== 'Sync & Backup' && controls}
+            {(!stored || view === 'Settings') && view !== 'Sync & Backup' && controls}
           </div>
         )}
         {!active && reason && (
@@ -356,7 +362,9 @@ export function Dashboard({ db, bridge }: Props) {
           <p>Opening local history…</p>
         ) : (
           <>
-            {stored > 0 && <FilterBar years={years} value={filter} change={change} />}
+            {stored > 0 && view !== 'Settings' && (
+              <FilterBar years={years} value={filter} change={change} />
+            )}
             {data && backupDue(data, now) && view === 'Overview' && (
               <div className="reminder">
                 <Icon name="shield" size={24} />
@@ -378,25 +386,45 @@ export function Dashboard({ db, bridge }: Props) {
                 </button>
               </div>
             )}
-            {view === 'Sync & Backup' ? (
+            {view === 'Settings' ? (
               <>
                 <section className="card settings">
-                  <h2>Sync matches</h2>
-                  {accounts.length > 1 && (
+                  <h2>Appearance</h2>
+                  <label>
+                    Theme
                     <select
-                      aria-label="Account"
-                      disabled={active}
-                      value={account?.accountId}
-                      onChange={(e) => void load(e.target.value)}
+                      value={theme}
+                      onChange={(e) => appearance(e.target.value as Theme)}
                     >
-                      {accounts.map((a) => (
-                        <option key={a.accountId} value={a.accountId}>
-                          {a.username ?? a.accountId}
-                        </option>
-                      ))}
+                      <option value="auto">System default</option>
+                      <option value="light">Light</option>
+                      <option value="dark">Dark</option>
                     </select>
-                  )}
-                  {account && (
+                  </label>
+                </section>
+                <section className="card settings">
+                  <h2>Profile pictures</h2>
+                  <label className="switch-row">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={pictures}
+                      onChange={(e) => {
+                        setPictures(e.target.checked);
+                        localStorage.setItem('dcs-pictures', e.target.checked ? 'on' : 'off');
+                      }}
+                    />
+                    Show profile pictures
+                  </label>
+                  <p>
+                    Player pictures load from external image hosts. Turn this off to use initials. Run
+                    Full Sync to restore missing pictures for older games.
+                  </p>
+                </section>
+                {account && (
+                  <section className="card settings">
+                    <h2>After sync</h2>
+                    {accountSelector}
                     <label className="switch-row">
                       <input
                         type="checkbox"
@@ -422,7 +450,14 @@ export function Dashboard({ db, bridge }: Props) {
                       />
                       Return to Chess Statistics when sync finishes if I’m viewing match history
                     </label>
-                  )}
+                  </section>
+                )}
+              </>
+            ) : view === 'Sync & Backup' ? (
+              <>
+                <section className="card settings">
+                  <h2>Sync matches</h2>
+                  {accountSelector}
                   <p>Last sync · {account?.lastSyncAt ? date(account.lastSyncAt) : 'Never'}</p>
                   <p>
                     Sync New stops after 15 saved matches in a row. Full Sync checks your entire
@@ -430,25 +465,6 @@ export function Dashboard({ db, bridge }: Props) {
                   </p>
                   <SyncNotice />
                   <div className="actions">{controls}</div>
-                </section>
-                <section className="card settings">
-                  <h2>Profile pictures</h2>
-                  <label className="switch-row">
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      checked={pictures}
-                      onChange={(e) => {
-                        setPictures(e.target.checked);
-                        localStorage.setItem('dcs-pictures', e.target.checked ? 'on' : 'off');
-                      }}
-                    />
-                    Show profile pictures
-                  </label>
-                  <p>
-                    Player pictures load from external image hosts. Turn this off to use initials. Run
-                    Full Sync to restore missing pictures for older games.
-                  </p>
                 </section>
                 <section className="card settings">
                   <Transfer {...transfer} />

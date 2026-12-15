@@ -31,7 +31,7 @@ const questions = [
   ],
   [
     'How do I control profile pictures?',
-    'Sync saves validated picture URLs locally. Pictures load from two external image hosts for human opponents without a referring page. Like other image requests, they expose your IP address to the host. Turn off Show profile pictures in Sync & Backup to use initials and stop picture requests. Backups exclude picture URLs.',
+    'Sync saves validated picture URLs locally. Pictures load from two external image hosts for human opponents without a referring page. Like other image requests, they expose your IP address to the host. Turn off Show profile pictures in Settings to use initials and stop picture requests. Backups exclude picture URLs.',
   ],
   [
     'What is saved and why?',
