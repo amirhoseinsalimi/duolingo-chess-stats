@@ -4,7 +4,7 @@
 
 - Product name: **Chess Statistics for Duolingo**
 - Publisher declaration: choose trader or non-trader based on the publisher’s actual purpose. A free personal project may be non-trader. Google requires an accurate self-declaration.
-- Proposed first listing version: 1.0.0, after final review and artwork refresh.
+- Proposed listing version: 1.1.0, after final review and artwork refresh.
 - Price: free forever. No ads or paid features.
 - One-time Chrome Web Store developer registration fee: US$5.
 
@@ -32,7 +32,7 @@ Publish `PRIVACY.md` in the public GitHub repository and link to that page in th
 
 ## Before submission
 
-- Finish and review the v1.0.0 candidate, including the refreshed screenshots and 440×280 promotional tile.
+- Finish and review the v1.1.0 candidate, including the refreshed screenshots and 440×280 promotional tile.
 - Add `PRIVACY.md` and make the repository public before using its URL.
 - Confirm the publisher account has two-step verification and completed the US$5 registration.
 - Complete developer contact information and the trader/non-trader declaration accurately.
