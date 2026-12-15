@@ -39,6 +39,21 @@ export function Dashboard({ db, bridge }: Props) {
   const [data, setData] = useState<Partition | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
+  const [captured, setCaptured] = useState<number>();
+  useEffect(() => {
+    if (captured === undefined) return;
+    let timer: ReturnType<typeof setTimeout>;
+    function scheduleDismissal() {
+      clearTimeout(timer);
+      if (!document.hidden) timer = setTimeout(() => setCaptured(undefined), 5000);
+    }
+    scheduleDismissal();
+    document.addEventListener('visibilitychange', scheduleDismissal);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', scheduleDismissal);
+    };
+  }, [captured]);
   const [status, setStatus] = useState<Status>();
   const [filter, setFilter] = useState<Filters>({});
   const [windowSize, setWindow] = useState(10);
@@ -98,6 +113,7 @@ export function Dashboard({ db, bridge }: Props) {
   const update = useCallback(
     (s: Status) => {
       setStatus(s);
+      setCaptured(s.phase === 'complete' || s.phase === 'empty' ? s.added : undefined);
       // A scroll tick updates progress without reading every game again.
       const batch =
         s.phase === 'syncing'
@@ -269,6 +285,11 @@ export function Dashboard({ db, bridge }: Props) {
             {stored > 0 && view !== 'Sync & Backup' && controls}
           </div>
         </header>
+        {captured !== undefined && (
+          <div className="notice sync-toast" role="status">
+            Sync complete · {captured.toLocaleString()} new {captured === 1 ? 'game' : 'games'} captured
+          </div>
+        )}
         {error && (
           <p role="alert" className="notice">
             {error}

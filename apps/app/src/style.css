@@ -296,6 +296,17 @@ main {
 .preview p {
   color: var(--ink);
 }
+.sync-toast {
+  position: fixed;
+  z-index: 6;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+  box-shadow: 0 4px 16px #0002;
+}
 .notice.live > div {
   flex: 1;
 }

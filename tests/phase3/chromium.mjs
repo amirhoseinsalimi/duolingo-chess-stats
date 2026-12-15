@@ -100,6 +100,7 @@ try {
   await a.getByRole('button', { name: 'Games', exact: true }).click();
   await a.getByRole('heading', { name: 'Games', exact: true }).waitFor();
   await waitFor('Sync complete');
+  await a.getByText('Sync complete · 23 new games captured').waitFor();
   const historyTabs = await a.evaluate(async () =>
     (await chrome.tabs.query({ url: 'https://www.duolingo.com/chess-matches' })).map(
       (t) => t.active,
@@ -112,6 +113,7 @@ try {
   await p.click('#new');
   await p.getByText('15 scanned · 0 new', { exact: true }).waitFor();
   await waitFor('Sync complete');
+  await a.getByText('Sync complete · 0 new games captured').waitFor();
   assert.equal(requests, 3);
   assert.match(await p.textContent('#detail'), /^15 scanned/);
   await p.click('#full');
