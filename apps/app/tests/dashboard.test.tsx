@@ -170,6 +170,25 @@ it('keeps saved games visible after a failed sync and never presents the account
   expect(screen.queryAllByText('810')).toHaveLength(0);
   expect(screen.getAllByText('No samples')).toHaveLength(2);
 });
+it('keeps account Elo visible for filtered and empty match lists', async () => {
+  await seed();
+  show();
+  await screen.findByText('3 matches stored');
+  await user.click(button('Charts'));
+  await user.selectOptions(screen.getByLabelText('Opponent'), 'oscar');
+  expect(screen.getByText('Overall account Elo.')).toBeTruthy();
+  const chart = () => screen.getByRole('img', { name: /Elo progression/ });
+  expect(chart()).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText('Outcome'), 'loss');
+  expect(screen.getByText('No matches found')).toBeTruthy();
+  expect(chart()).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText('Elo frequency'), 'daily');
+  expect(chart()).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText('Date'), 'single');
+  await user.clear(screen.getByLabelText('Day'));
+  await user.type(screen.getByLabelText('Day'), '2026-03-24');
+  expect(screen.getByText(/No ratings were recorded during these dates/)).toBeTruthy();
+});
 it('rejects invalid files without offering destructive actions', async () => {
   await seed();
   show();

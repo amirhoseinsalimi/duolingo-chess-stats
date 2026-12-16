@@ -312,7 +312,7 @@ export function Volume({
     </section>
   );
 }
-function Elo({ r }: { r: Report }) {
+export function Elo({ r }: { r: Report }) {
   const [daily, setDaily] = useState(false);
   const [split, setSplit] = useState('overall');
   const observed = !r.elo.series.length;
@@ -320,7 +320,7 @@ function Elo({ r }: { r: Report }) {
   const name = split === 'color' ? ['White', 'Black'] : ['Adaptive bot', 'Other players'];
   const matchById = new Map(r.games.map((g) => [g.matchId, g]));
   const points: Point[] = observed
-    ? (daily ? r.observations.daily : r.observations.series).map((p) => ({
+    ? (daily ? r.accountRatings.daily : r.accountRatings.series).map((p) => ({
         label: day(p.observedAt),
         detail: date(p.observedAt) + ' · ' + p.elo + ' Elo at sync',
         values: [p.elo],
@@ -385,8 +385,9 @@ function Elo({ r }: { r: Report }) {
       </div>
       {observed ? (
         <p>
-          Account ratings are recorded at sync time. They can’t be split by color, opponent or
-          result.
+          <strong>Overall account Elo.</strong> Each sync records one rating for your whole account.
+          Only the date filter applies here, using the sync date. You can’t isolate Elo changes
+          by opponent, piece color, result or number of games.
         </p>
       ) : (
         split !== 'overall' && <Legend names={name} palette={colorsBy} />
@@ -399,7 +400,11 @@ function Elo({ r }: { r: Report }) {
           points={points}
         />
       ) : (
-        <p className="quiet">No rating samples for this selection.</p>
+        <p className="quiet">
+          {r.hasRatingsOutsideRange
+            ? 'No ratings were recorded during these dates. Choose All time to see your Elo history.'
+            : 'No ratings recorded yet. Sync to start tracking your Elo.'}
+        </p>
       )}
     </section>
   );

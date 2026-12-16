@@ -15,7 +15,7 @@ import {
 import { reasons } from '@dcs/browser/messages';
 import { DateHint } from './Insights';
 import { Knight, Icon } from './Art';
-import { Charts, Volume, Results, type Interval } from './Charts';
+import { Charts, Elo, Volume, Results, type Interval } from './Charts';
 import { SummaryCards, Facts, ColorBalance } from './Stats';
 import { Games } from './Games';
 import { FilterBar } from './Filters';
@@ -544,16 +544,19 @@ export function Dashboard({ db, bridge }: Props) {
                   </label>
                 )}
                 {r.games.length === 0 ? (
-                  <section className="welcome">
-                    <Icon name="target" size={72} />
-                    <h2>No matches found</h2>
-                    <p>
-                      {r.matchingCount > 0
-                        ? 'Increase the game count or select All games.'
-                        : 'Try a wider date range or remove a filter.'}
-                    </p>
-                    <button onClick={() => change({})}>Reset All Filters</button>
-                  </section>
+                  <>
+                    <section className="welcome">
+                      <Icon name="target" size={72} />
+                      <h2>No matches found</h2>
+                      <p>
+                        {r.matchingCount > 0
+                          ? 'Increase the game count or select All games.'
+                          : 'Try a wider date range or remove a filter.'}
+                      </p>
+                      <button onClick={() => change({})}>Reset All Filters</button>
+                    </section>
+                    {view === 'Charts' && <Elo r={r} />}
+                  </>
                 ) : (
                   <>
                     {filter.outcome && view !== 'Overview' && (

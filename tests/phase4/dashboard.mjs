@@ -159,10 +159,14 @@ try {
   await runs.focus();
   await runs.press('Home');
   assert.match(await runs.getAttribute('aria-valuetext'), /White × 0 · Black × 12/);
+  await p.getByRole('combobox', { name: 'Opponent', exact: true }).selectOption('oscar');
+  await p.getByText('Overall account Elo.').waitFor();
   const slider = p.getByLabel('Elo progression values');
   await slider.focus();
   await slider.press('Home');
   await p.getByText(/712 Elo at sync/).waitFor();
+  await check('filtered-elo');
+  await click('Reset');
   await click('Fun Facts');
   for (const [color, length] of [['White', 3], ['Black', 4]]) {
     const card = p.locator('.facts section').filter({ hasText: 'Longest streak as ' + color });

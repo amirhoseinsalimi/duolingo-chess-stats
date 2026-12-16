@@ -295,13 +295,14 @@ export function analyze(
   const peak = best(games, (g) => g.userEloAfter),
     low = best(games, (g) => (g.userEloAfter === null ? null : -g.userEloAfter));
   const overall = summary(games);
-  // A sync observation is account-wide. Never assign its change to a player color or opponent.
-  const samples =
-    games.length < matching.length || f.color || f.opponent || f.outcome || search
-      ? []
-      : snapshots
-          .filter((p) => inRange(p.observedAt))
-          .sort((a, b) => a.observedAt.localeCompare(b.observedAt));
+  // The account chart follows sync dates. Match statistics must never attribute
+  // a change in the account rating to a subset of games.
+  const accountRatings = observations(
+    snapshots
+      .filter((p) => inRange(p.observedAt))
+      .sort((a, b) => a.observedAt.localeCompare(b.observedAt)),
+  );
+  const filteredGames = games.length < matching.length || f.color || f.opponent || f.outcome || search;
   return {
     games,
     summary: overall,
@@ -318,7 +319,9 @@ export function analyze(
     byColor,
     byOpponent,
     rolling: rolling(dated, window),
-    observations: observations(samples),
+    accountRatings,
+    hasRatingsOutsideRange: accountRatings.series.length < snapshots.length,
+    observations: filteredGames ? observations([]) : accountRatings,
     elo: {
       series: line,
       daily: closing(line, (p) => day(p.playedAt)),

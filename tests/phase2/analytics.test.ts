@@ -121,7 +121,20 @@ describe('filtered analytics', () => {
     expect(a.observations.change).toBe(10);
     expect(a.elo.series).toEqual([]);
     expect(a.summary.netElo).toBeNull();
-    expect(analyze([game(0)], { color: 'black' }, now, snaps).observations.series).toEqual([]);
+    for (const filters of [
+      { color: 'black' },
+      { opponent: 'oscar' },
+      { outcome: 'loss' },
+      { search: 'rival' },
+      { lastGames: { custom: 0 } },
+    ] as const) {
+      const report = analyze([game(0)], filters, now, snaps);
+      expect(report.observations.series).toEqual([]);
+      expect(report.accountRatings.series).toEqual(a.observations.series);
+    }
+    const daily = analyze([game(0)], { date: { preset: 'today' }, color: 'white' }, now, snaps);
+    expect(daily.accountRatings.daily.map((p) => p.elo)).toEqual([810]);
+    expect(daily.hasRatingsOutsideRange).toBe(true);
     expect(() => analyze(rows, {}, now, [{ ...snaps[0]!, accountId: '2' }])).toThrow();
   });
   it('handles sparse records and sorts missing Elo last', () => {
