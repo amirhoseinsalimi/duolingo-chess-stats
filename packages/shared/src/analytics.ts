@@ -225,7 +225,17 @@ export function analyze(
       ? { ...g, userEloDelta: g.userEloAfter - g.userEloBefore }
       : g,
   );
-  const games = f.outcome ? scope.filter((g) => g.outcome === f.outcome) : scope;
+  const matching = f.outcome ? scope.filter((g) => g.outcome === f.outcome) : scope;
+  const limit = typeof f.lastGames === 'object' ? f.lastGames.custom : f.lastGames;
+  function latest(rows: Match[]) {
+    if (limit === undefined || limit >= rows.length) return rows;
+    if (limit === 0) return [];
+    // Oldest-first sorting puts undated games last. Prefer known dates for recency.
+    const firstUndated = rows.findIndex((g) => !g.playedAt);
+    const datedCount = firstUndated < 0 ? rows.length : firstUndated;
+    return rows.slice(Math.max(0, datedCount - limit), Math.max(datedCount, limit));
+  }
+  const games = latest(matching);
   const dated = games.filter((g) => g.playedAt);
   const times = group(dated, (g) => {
     const hour = new Date(g.playedAt!).getHours();
@@ -287,7 +297,7 @@ export function analyze(
   const overall = summary(games);
   // A sync observation is account-wide. Never assign its change to a player color or opponent.
   const samples =
-    f.color || f.opponent || f.outcome || search
+    games.length < matching.length || f.color || f.opponent || f.outcome || search
       ? []
       : snapshots
           .filter((p) => inRange(p.observedAt))
@@ -295,7 +305,8 @@ export function analyze(
   return {
     games,
     summary: overall,
-    rateScope: f.outcome ? summary(scope) : overall,
+    matchingCount: matching.length,
+    rateScope: f.outcome ? summary(latest(scope)) : overall,
     undated: games.length - dated.length,
     inferred: games.filter((g) => g.playedAtPrecision === 'inferred').length,
     daily,

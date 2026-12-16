@@ -363,7 +363,12 @@ export function Dashboard({ db, bridge }: Props) {
         ) : (
           <>
             {stored > 0 && view !== 'Settings' && (
-              <FilterBar years={years} value={filter} change={change} />
+              <FilterBar
+                years={years}
+                value={filter}
+                change={change}
+                matchingCount={r.matchingCount}
+              />
             )}
             {data && backupDue(data, now) && view === 'Overview' && (
               <div className="reminder">
@@ -542,7 +547,11 @@ export function Dashboard({ db, bridge }: Props) {
                   <section className="welcome">
                     <Icon name="target" size={72} />
                     <h2>No matches found</h2>
-                    <p>Try a wider date range or remove a filter.</p>
+                    <p>
+                      {r.matchingCount > 0
+                        ? 'Increase the game count or select All games.'
+                        : 'Try a wider date range or remove a filter.'}
+                    </p>
                     <button onClick={() => change({})}>Reset All Filters</button>
                   </section>
                 ) : (

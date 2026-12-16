@@ -129,6 +129,25 @@ try {
   await click('Reset');
   await p.getByRole('combobox', { name: 'Piece color' }).selectOption('white');
   await p.getByText('You played 59 more games as White.').waitFor();
+  const count = p.getByRole('combobox', { name: 'Game count' });
+  for (const n of [10, 20, 30]) {
+    await count.selectOption(String(n));
+    await p.getByText('You played ' + n + ' more games as White.').waitFor();
+  }
+  await count.selectOption('custom');
+  const limit = p.getByRole('spinbutton', { name: 'Last games' });
+  assert.equal(await limit.getAttribute('max'), '59');
+  await limit.fill('999');
+  assert.equal(await limit.inputValue(), '59');
+  await limit.fill('0');
+  await p.getByText('No matches found').waitFor();
+  await limit.fill('17');
+  await p.getByText('You played 17 more games as White.').waitFor();
+  await check('custom-count');
+  await p.getByRole('combobox', { name: 'Outcome', exact: true }).selectOption('draw');
+  const draws = matches.filter((g) => g.playerColor === 'white' && g.outcome === 'draw');
+  assert.equal(await limit.getAttribute('max'), String(draws.length));
+  assert.equal(await limit.inputValue(), String(draws.length));
   await click('Reset');
   await click('Charts');
   await check('charts');
@@ -209,7 +228,9 @@ try {
   await check('mobile-switches');
   await p.setViewportSize({ width: 320, height: 680 });
   await click('Overview');
+  await count.selectOption('custom');
   await check('narrow');
+  await click('Reset');
   await click('FAQ');
   await p.getByText('Are backups safe to share?').click();
   await check('mobile-privacy');

@@ -11,6 +11,27 @@ const rows = [
 const run = (games: Match[] = rows, filters = {}, window = 2) =>
   analyze(games, filters, now, [], window);
 describe('filtered analytics', () => {
+  it('takes the newest games after filtering and keeps chronological order', () => {
+    const report = run([...rows].reverse(), {
+      color: 'white',
+      outcome: 'win',
+      lastGames: { custom: 1 },
+    });
+    expect(report.matchingCount).toBe(2);
+    expect(report.games.map((g) => g.matchId)).toEqual(['game-4']);
+    expect(run(rows, { lastGames: { custom: 0 } }).games).toEqual([]);
+    expect(run(rows, { lastGames: { custom: 99 } }).games).toHaveLength(5);
+    expect(run(rows, { lastGames: { custom: 2 } }).games.map((g) => g.matchId)).toEqual([
+      'game-3', 'game-4',
+    ]);
+    for (const custom of [-1, 1.5])
+      expect(() => filterSchema.parse({ lastGames: { custom } })).toThrow();
+  });
+  it('prefers dated games and uses undated games only to fill the limit', () => {
+    const history = [...rows, game(5, { playedAt: null }), game(6, { playedAt: null })];
+    expect(run(history, { lastGames: { custom: 1 } }).games[0]?.matchId).toBe('game-4');
+    expect(run(history, { lastGames: { custom: 6 } }).undated).toBe(1);
+  });
   it('shows underlying rates when filtering results and recomputes other stats', () => {
     const a = run(rows, { outcome: 'win' });
     expect(a.summary.total).toBe(3);

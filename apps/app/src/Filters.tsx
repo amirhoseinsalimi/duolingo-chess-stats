@@ -1,13 +1,18 @@
-import { localDay, type Filters } from '@dcs/shared';
+import { useState } from 'react';
+import { gameCounts, localDay, type Filters } from '@dcs/shared';
 export function FilterBar({
   value: f,
   change,
   years,
+  matchingCount,
 }: {
   years: number[];
+  matchingCount: number;
   value: Filters;
   change: (f: Filters) => void;
 }) {
+  const [blank, setBlank] = useState(false);
+  const custom = typeof f.lastGames === 'object' ? f.lastGames.custom : undefined;
   const day = f.date ?? { preset: 'all' };
   const today = localDay(new Date());
   function setPreset(key: string) {
@@ -86,9 +91,59 @@ export function FilterBar({
           </select>
         </label>
       ))}
+      <label>
+        Game count
+        <select
+          value={custom === undefined ? String(f.lastGames ?? '') : 'custom'}
+          onChange={(e) => {
+            const value = e.target.value;
+            setBlank(false);
+            if (value === 'custom') {
+              const current = typeof f.lastGames === 'number' ? f.lastGames : matchingCount;
+              change({ ...f, lastGames: { custom: Math.min(current, matchingCount) } });
+            } else {
+              change({ ...f, lastGames: gameCounts.find((n) => String(n) === value) });
+            }
+          }}
+        >
+          <option value="">All games</option>
+          {gameCounts.map((n) => (
+            <option key={n} value={n} disabled={n > matchingCount}>
+              Last {n}{f.lastGames === n && n > matchingCount ? ' (' + matchingCount + ')' : ''}
+            </option>
+          ))}
+          <option value="custom">Custom</option>
+        </select>
+      </label>
       <button className="link" onClick={() => change({})}>
         Reset
       </button>
+      {custom !== undefined && (
+        <div className="game-limit">
+          <label>
+            Last
+            <input
+              aria-label="Last games"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={matchingCount}
+              step={1}
+              value={blank ? '' : Math.min(custom, matchingCount)}
+              onFocus={(e) => e.target.select()}
+              onBlur={() => setBlank(false)}
+              onChange={(e) => {
+                const n = e.target.valueAsNumber;
+                setBlank(Number.isNaN(n));
+                if (Number.isNaN(n)) return;
+                const count = Math.max(0, Math.min(Math.trunc(n), matchingCount));
+                change({ ...f, lastGames: { custom: count } });
+              }}
+            />
+          </label>
+          <span>of {matchingCount.toLocaleString()} matching {matchingCount === 1 ? 'game' : 'games'}</span>
+        </div>
+      )}
       {'start' in day && (
         <div className="range">
           <label>

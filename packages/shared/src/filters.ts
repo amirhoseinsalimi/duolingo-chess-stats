@@ -24,8 +24,13 @@ const dateFilter = z
     z.strictObject({ preset: z.literal('custom'), start: z.iso.date(), end: z.iso.date() }),
   ])
   .refine((d) => d.preset !== 'custom' || d.start <= d.end);
+export const gameCounts = [10, 20, 30] as const;
 export const filterSchema = z.strictObject({
   date: dateFilter.default({ preset: 'all' }),
+  lastGames: z.union([
+    z.literal(gameCounts),
+    z.strictObject({ custom: z.int().nonnegative() }),
+  ]).optional(),
   color: color.optional(),
   opponent: kind.optional(),
   outcome: outcome.optional(),
