@@ -37,6 +37,8 @@ Sign in to [Duolingo](https://www.duolingo.com/) in the same Chrome profile. Ope
 
 Choose **Open Chess Statistics for Duolingo** to explore your games. After playing, use **Sync New**. You can find **FAQ** at the bottom of the sidebar and in the extension popup.
 
+**Slow sync** is on by default. It pauses scrolling for five seconds every five pages when more history remains. Turn it off under **Settings → Sync speed** to use the usual scrolling pace. Changing the pace does not remove the risks described above.
+
 ## Privacy
 
 Your history stays in your Chrome profile. There’s no project server or telemetry. Sync uses the signed-in Duolingo website. Opponent pictures load from Duolingo’s image hosts by default. Turn off **Show profile pictures** under **Settings** to use initials.

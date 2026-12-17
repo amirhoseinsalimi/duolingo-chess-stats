@@ -23,7 +23,7 @@ const questions = [
   ],
   [
     'Why does Chrome warn about site access?',
-    'Chrome grants access to the chess site so the extension can find and reuse your history tab. The two page scripts run only on the chess history path. They observe results and scroll the list. The only other requested permission is storage for sync progress.',
+    'Chrome grants access to the chess site so the extension can find and reuse your history tab. The two page scripts run only on the chess history path. They observe results and scroll the list. The only other requested permission is storage for sync progress and your sync speed preference.',
   ],
   [
     'What happens when I visit match history?',

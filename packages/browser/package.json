@@ -7,6 +7,7 @@
   "exports": {
     "./repository": "./src/repository.ts",
     "./messages": "./src/messages.ts",
+    "./pacing": "./src/pacing.ts",
     "./client": "./src/client.ts"
   },
   "dependencies": {

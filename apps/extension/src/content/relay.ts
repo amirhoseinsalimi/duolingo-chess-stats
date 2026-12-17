@@ -1,7 +1,11 @@
+import { pagesPerPause, pauseSeconds, readSlowSync } from '@dcs/browser/pacing';
 import { jitter } from '../background/controller';
 import { detector, inspect, readRows, scrollPanel } from './dom';
 import { project } from './network';
 
+let slowSync = true;
+let pages = 0;
+let resumeAt = 0;
 let run: string | undefined;
 let closed = false,
   pending = 0,
@@ -77,19 +81,31 @@ function onMessage(message: MessageEvent) {
     void forward({ type: 'failure', reason: 'SCHEMA_DRIFT' });
     return;
   }
+  if (slowSync && event.limit > 0 && result.data.matchHistory.length > 0) {
+    pages++;
+    if (pages % pagesPerPause === 0 && result.data.paginationToken) {
+      resumeAt = performance.now() + pauseSeconds * 1000;
+    }
+  }
   received = true;
   history ||= event.limit > 0;
   account = event.accountId;
   void forward({ ...result, dom: readRows(), username: names.get(event.accountId) });
 }
-function schedule() {
-  if (!closed) timer = setTimeout(() => void tick(), jitter(Math.random()));
+function schedule(delay = jitter(Math.random())) {
+  if (!closed) timer = setTimeout(() => void tick(), delay);
 }
 async function tick() {
   if (closed) return;
   const reason = detector();
   if (reason) {
     await forward({ type: 'failure', reason });
+    return;
+  }
+  // A deliberate pause must not count as a stationary end-of-history tick.
+  const remaining = resumeAt - performance.now();
+  if (remaining > 0) {
+    schedule(remaining);
     return;
   }
   const sample = inspect(pending > 0);
@@ -101,17 +117,22 @@ async function tick() {
     }
   }
   if (!(await forward({ type: 'tick', sample }))) return;
-  if (received && !pending && sample.rows && (history || fallbackIds.size)) scrollPanel();
+  if (
+    performance.now() >= resumeAt &&
+    received && !pending && sample.rows && (history || fallbackIds.size)
+  ) scrollPanel();
   schedule();
 }
 chrome.runtime.onMessage.addListener(cancel);
 window.addEventListener('message', onMessage);
-void chrome.runtime.sendMessage({ channel: 'ready' }).then((id: unknown) => {
+void chrome.runtime.sendMessage({ channel: 'ready' }).then(async (id: unknown) => {
   if (typeof id !== 'string' || closed) {
     close();
     return;
   }
   run = id;
+  slowSync = await readSlowSync().catch(() => true);
+  if (closed) return;
   window.dispatchEvent(new Event('dcs:observe'));
   schedule();
 }, close);

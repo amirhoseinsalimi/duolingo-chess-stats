@@ -4,7 +4,7 @@ Chess Statistics for Duolingo is an independent Chrome extension and will always
 
 ## What happens during sync
 
-Chrome grants host access to `https://www.duolingo.com/*`. This is broader than the two content script matches. Host access lets the worker find, reuse and monitor the history tab. The only other requested permission is `storage`, used for session progress. The extension requests neither cookie access nor access to arbitrary sites.
+Chrome grants host access to `https://www.duolingo.com/*`. This is broader than the two content script matches. Host access lets the worker find, reuse and monitor the history tab. The only other requested permission is `storage`, used for session progress and the local slow sync preference. The extension requests neither cookie access nor access to arbitrary sites.
 
 Both scripts run at document start on `/chess-matches` and its subpaths. The page observer temporarily wraps fetch and XMLHttpRequest. It checks matching Duolingo GET responses for profiles and match history. The browser may process a full JSON response in memory before extracting the allowed fields. It does not read passwords, cookie values or authorization headers. The observer temporarily buffers up to 30 projected events during startup. The ordinary visit path clears this buffer and removes the hooks when the worker declines the handshake, with a 15-second fallback.
 

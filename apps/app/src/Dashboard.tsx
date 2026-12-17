@@ -12,6 +12,7 @@ import {
   type StoragePort,
   type Preferences,
 } from '@dcs/shared';
+import { pagesPerPause, pauseSeconds, readSlowSync, saveSlowSync } from '@dcs/browser/pacing';
 import { reasons } from '@dcs/browser/messages';
 import { DateHint } from './Insights';
 import { Knight, Icon } from './Art';
@@ -33,6 +34,49 @@ const tabs = {
 type View = keyof typeof tabs;
 type Theme = NonNullable<Preferences['theme']>;
 type Props = { db: StoragePort; bridge: DuolingoBridgePort };
+function SyncPacing() {
+  const [enabled, setEnabled] = useState<boolean>();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    void readSlowSync().then(setEnabled, () => setError('Could not load the sync speed.'));
+  }, []);
+  async function change(value: boolean) {
+    setSaving(true);
+    setEnabled(value);
+    setError('');
+    try {
+      await saveSlowSync(value);
+    } catch {
+      setEnabled(!value);
+      setError('Could not save the sync speed. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <section className="card settings">
+      <h2>Sync speed</h2>
+      <label className="switch-row">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={enabled ?? true}
+          disabled={enabled === undefined || saving}
+          onChange={(e) => void change(e.target.checked)}
+        />
+        Slow sync
+      </label>
+      <p>
+        Pause scrolling for {pauseSeconds} seconds every {pagesPerPause} pages of match history
+        to spread out requests. This applies from the next sync. Account restrictions are still
+        possible.
+      </p>
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}
+
 export function Dashboard({ db, bridge }: Props) {
   const [pictures, setPictures] = useState(() => localStorage.getItem('dcs-pictures') !== 'off');
   const [view, setView] = useState<View>('Overview');
@@ -426,6 +470,7 @@ export function Dashboard({ db, bridge }: Props) {
                     Full Sync to restore missing pictures for older games.
                   </p>
                 </section>
+                <SyncPacing />
                 {account && (
                   <section className="card settings">
                     <h2>After sync</h2>

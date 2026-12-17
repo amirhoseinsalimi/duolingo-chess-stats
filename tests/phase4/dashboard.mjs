@@ -84,7 +84,9 @@ try {
   await p.getByText('Sync My Chess Matches').waitFor();
   await check('welcome');
   await click('Settings');
-  assert.equal(await p.getByRole('switch').count(), 1);
+  assert.equal(await p.getByRole('switch').count(), 2);
+  const slow = p.getByRole('switch', { name: 'Slow sync' });
+  assert(await slow.isChecked());
   await click('Overview');
   await click('FAQ');
   await p.getByText('Why does Chrome warn about site access?').click();
@@ -185,6 +187,8 @@ try {
   assert.equal(await p.getByRole('switch').count(), 0);
   await click('Settings');
   await check('settings');
+  await slow.uncheck();
+  await p.waitForFunction(async () => (await chrome.storage.local.get('slowSync')).slowSync === false);
   assert.equal(await p.locator('.filters, input[type=file]').count(), 0);
   await p.getByRole('switch', { name: /Return to Chess Statistics/ }).check();
   const pictures = p.getByRole('switch', { name: 'Show profile pictures' });
@@ -230,6 +234,8 @@ try {
   await check('mobile-games');
   await click('Settings');
   await check('mobile-switches');
+  assert.equal(await slow.isChecked(), false);
+  await slow.check();
   await p.setViewportSize({ width: 320, height: 680 });
   await click('Overview');
   await count.selectOption('custom');

@@ -38,7 +38,7 @@ Publish `PRIVACY.md` in the public GitHub repository and link to that page in th
 - Complete developer contact information and the trader/non-trader declaration accurately.
 - Upload the ZIP produced by `scripts/package-release.py`. Ensure `manifest.json` sits at the ZIP root.
 - Complete the store’s privacy disclosures. Explain that match and account information is read from the chess history page, stored locally, and not transmitted to project servers. Disclose remote player picture requests.
-- Justify the `storage` permission and `https://www.duolingo.com/*` host access. Explain that host access is used to locate, open and monitor the user’s history tab. The content scripts match only `/chess-matches`.
+- Justify the `storage` permission and `https://www.duolingo.com/*` host access. Storage saves sync progress and the local slow sync preference. Explain that host access is used to locate, open and monitor the user’s history tab. The content scripts match only `/chess-matches`.
 - Provide reviewer steps using a test account if Google needs to exercise sync. Never share a personal account or real match data.
 - Test the final uploaded ZIP in a clean Chrome profile and verify the icon, popup, sync controls, offline dashboard and backup workflow.
 - Submit for review only after the Duolingo terms and branding risk has been consciously accepted. The warning in the listing does not grant permission or remove contractual risk.
