@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chess Statistics for Duolingo",
   "description": "Track chess results, ratings and streaks in your browser. Independent and free forever.",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "minimum_chrome_version": "120",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzESFlaze94ShApueRsWhymm3QztSuuVMLHKdzi1UMQ1os4FbduE+J5YjxDM5uKJjeCBVjZRUvppK6nilo1XqrsqbYKQmFoX30G1cxsZrPD+AMkiGFqtLGgx7xf2SYLhm6alwiV9wBY311cBVcqpeV0NVAvqw+oTNzXLFNG5lOk5zpnNoJ5RiQTbLM1z99g0NrfgUUN7fUu19QqOOoPC+4zkuI4bGS8unrcCnlF3leuSpZtn69slvOVeT7y9zUdGlsheUvKMx1HUqI9WAfTFNwVbOCJMoVGTmVqm5bMiKSB7XL6lMg/UH48wH34rc6KI+NiC8ENm9orx7mFjnY5UzFQIDAQAB",
   "permissions": [
