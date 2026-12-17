@@ -502,6 +502,17 @@ export function Dashboard({ db, bridge }: Props) {
                     </label>
                   </section>
                 )}
+                <section className="card settings">
+                  <h2>About</h2>
+                  <p>Chess Statistics for Duolingo · v{version}</p>
+                  <a
+                    href="https://github.com/amirhoseinsalimi/duolingo-chess-stats"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View project on GitHub ↗
+                  </a>
+                </section>
               </>
             ) : view === 'Sync & Backup' ? (
               <>

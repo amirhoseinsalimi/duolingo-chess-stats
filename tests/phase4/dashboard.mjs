@@ -85,6 +85,10 @@ try {
   await check('welcome');
   await click('Settings');
   assert.equal(await p.getByRole('switch').count(), 2);
+  const github = p.getByRole('link', { name: /View project on GitHub/ });
+  assert.equal(await github.getAttribute('href'), 'https://github.com/amirhoseinsalimi/duolingo-chess-stats');
+  assert.equal(await github.getAttribute('target'), '_blank');
+  assert.equal(await github.getAttribute('rel'), 'noopener noreferrer');
   const slow = p.getByRole('switch', { name: 'Slow sync' });
   assert(await slow.isChecked());
   await click('Overview');

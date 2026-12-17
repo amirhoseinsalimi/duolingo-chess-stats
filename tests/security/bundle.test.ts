@@ -23,6 +23,7 @@ const reviewed: Record<string, string[]> = {
     'http://www.w3.org/2000/svg',
     'http://www.w3.org/XML/1998/namespace',
     'https://react.dev/errors/',
+    'https://github.com/amirhoseinsalimi/duolingo-chess-stats',
   ],
   'popup.js': schema,
   'manifest.json': [
