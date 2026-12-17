@@ -19,11 +19,14 @@ Do you play more games as Black? When do you win most often? This Chrome extensi
 
 ## Install
 
-Choose either installation path.
+### Chrome Web Store (recommended)
 
-### Install a release
+1. Open [Chess Statistics for Duolingo in the Chrome Web Store](https://chromewebstore.google.com/detail/chess-statistics-for-duol/cbngfoijldpimjigffioadeojhiodoac).
+2. Select **Add to Chrome**, review the permissions, and select **Add extension**.
 
-1. Download the latest **extension ZIP** from [GitHub Releases](https://github.com/amirhoseinsalimi/duolingo-chess-stats/releases). Extract it to a folder you can keep.
+### GitHub Releases
+
+1. Open [GitHub Releases](https://github.com/amirhoseinsalimi/duolingo-chess-stats/releases) and download the extension ZIP under **Assets** (for example, `duolingo-chess-stats-1.4.0.zip`). Skip the source code archives. Extract the ZIP to a folder you can keep.
 2. In Chrome, open `chrome://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked** and select the extracted folder containing `manifest.json`.
 
@@ -32,6 +35,8 @@ Choose either installation path.
 1. Clone or download this repository and install [Node.js 22+](https://nodejs.org/) and [pnpm 12.8.1](https://pnpm.io/installation).
 2. From the repository root, run `pnpm install --frozen-lockfile`, then `pnpm build`.
 3. In Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `apps/extension/dist`.
+
+## First sync
 
 Sign in to [Duolingo](https://www.duolingo.com/) in the same Chrome profile. Open the extension and choose **Full Sync**. Leave the history tab open while it loads.
 
