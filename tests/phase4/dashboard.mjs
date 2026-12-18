@@ -239,8 +239,7 @@ try {
   assert.equal(await popup.title(), 'Chess Statistics for Duolingo');
   assert(await popup.locator('header img').evaluate((img) => img.complete && img.naturalWidth === 48));
   assert(await popup.locator('#open').evaluate((button) => button.scrollHeight === button.clientHeight));
-  assert.match(await popup.innerText('body'), /Free forever/);
-  assert.match(await popup.innerText('body'), /Use at your own risk/);
+  assert.equal(await popup.innerText('.notice'), 'Independent · Free forever');
   assert(await popup.evaluate(() => document.body.scrollHeight <= 600));
   assert.equal(await popup.locator('html').getAttribute('data-theme'), 'dark');
   await popup.click('#faq');
