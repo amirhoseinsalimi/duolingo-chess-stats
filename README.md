@@ -36,7 +36,7 @@ The **Microsoft Edge extension** can be loaded locally on desktop. It hasn’t b
 
 ### GitHub Releases
 
-1. Open [GitHub Releases](https://github.com/amirhoseinsalimi/duolingo-chess-stats/releases) and download the extension ZIP under **Assets** (for example, `duolingo-chess-stats-1.5.1.zip`). Skip the source code archives. Extract the ZIP to a folder you can keep.
+1. Open [GitHub Releases](https://github.com/amirhoseinsalimi/duolingo-chess-stats/releases) and download the extension ZIP under **Assets** (for example, `duolingo-chess-stats-1.6.0.zip`). Skip the source code archives. Extract the ZIP to a folder you can keep.
 2. In Chrome, open `chrome://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked** and select the extracted folder containing `manifest.json`.
 
