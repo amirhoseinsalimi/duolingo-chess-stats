@@ -188,6 +188,12 @@ try {
   await p.getByRole('combobox', { name: 'Outcome', exact: true }).selectOption('draw');
   await click('Sync & Backup');
   await check('backup');
+  const backupDownload = p.waitForEvent('download');
+  await click('Export Backup JSON');
+  assert.match(
+    (await backupDownload).suggestedFilename(),
+    /^chess-statistics-for-duolingo-backup-\d{4}-\d{2}-\d{2}\.json$/,
+  );
   assert.equal(await p.getByRole('switch').count(), 0);
   await click('Settings');
   await check('settings');

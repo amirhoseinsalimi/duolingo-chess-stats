@@ -120,7 +120,7 @@ export function Transfer({ db, data, games, reload, intro, busy }: Props) {
       const day = localDay(now);
       if (kind === 'backup') {
         const text = await db.exportBackup(now.toISOString());
-        download(text, 'rook-ledger-backup-' + day + '.json', 'application/json');
+        download(text, 'chess-statistics-for-duolingo-backup-' + day + '.json', 'application/json');
         await db.markExported(
           parseBackup(text).accounts.map((p) => p.account.accountId),
           now.toISOString(),
