@@ -188,21 +188,17 @@ it('recovers adaptive bot labels in older games without changing human outcomes'
   expect(analyze(matches, { opponent: 'oscar', search: 'Oscar' }, now).games).toHaveLength(2);
   expect(r.facts.highestBeaten).toBeFalsy();
 });
-it('keeps synced avatars local and excludes them from backups and imports', async () => {
+it('restores validated picture URLs from backups and discards typed searches', async () => {
   const avatar = 'https://d3gq3s1iyyx31w.cloudfront.net/avatar.png';
   await db.save(one, [game(0, { opponentAvatarUrl: avatar })]);
   expect((await db.read('1')).matches[0]?.opponentAvatarUrl).toBe(avatar);
   await db.preferences('1', { filters: { search: 'private query', color: 'black' } });
   const text = await db.exportBackup(now);
   expect(text).not.toContain('private query');
-  expect(text).not.toContain(avatar);
-  await db.restore(
-    text
-      .replace('"opponentAvatarUrl":null', '"opponentAvatarUrl":"' + avatar + '"')
-      .replace('"search":""', '"search":"private query"'),
-    'replace',
-  );
-  expect((await db.read('1')).matches[0]?.opponentAvatarUrl).toBeNull();
+  expect(text).toContain(avatar);
+  await expect(db.restore(text.replace(avatar, avatar + '?token=private'), 'replace')).rejects.toThrow();
+  await db.restore(text.replace('"search":""', '"search":"private query"'), 'replace');
+  expect((await db.read('1')).matches[0]?.opponentAvatarUrl).toBe(avatar);
   expect((await db.read('1')).account.preferences.filters).toMatchObject({
     search: '',
     color: 'black',

@@ -28,7 +28,7 @@
 
 ## Storage upgrades
 
-Opening 0.2.x upgrades IndexedDB from version 1 to 2. Version 0.2.0 removed saved picture URLs. Version 0.2.1 preserves validated URLs on direct upgrades and clears saved search strings. Run Full Sync after 0.2.0 or a backup restore to refill missing pictures. The JSON backup format stays at version 1. Older builds cannot open a newer database. Export before updating and use a separate test profile for older versions.
+Opening 0.2.x upgrades IndexedDB from version 1 to 2. Version 0.2.0 removed saved picture URLs. Version 0.2.1 preserves validated URLs on direct upgrades and clears saved search strings. Full backups preserve validated picture URLs. Run Full Sync to refill missing pictures after restoring an older backup without links. The JSON backup format stays at version 1. Older builds cannot open a newer database. Export before updating and use a separate test profile for older versions.
 
 ## Build and test
 

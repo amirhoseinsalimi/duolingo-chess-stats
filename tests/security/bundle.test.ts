@@ -24,6 +24,9 @@ const reviewed: Record<string, string[]> = {
     'http://www.w3.org/XML/1998/namespace',
     'https://react.dev/errors/',
     'https://github.com/amirhoseinsalimi/duolingo-chess-stats',
+    'https://chromewebstore.google.com/detail/chess-statistics-for-duol/cbngfoijldpimjigffioadeojhiodoac',
+    'https://developer.chrome.com/docs/webstore/review-process',
+    'https://www.duolingo.com/terms',
   ],
   'popup.js': schema,
   'manifest.json': [

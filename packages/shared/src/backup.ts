@@ -34,9 +34,7 @@ export type Preferences = z.input<typeof preferencesSchema>;
 const partition = z
   .strictObject({
     account: accountSchema,
-    matches: z.array(
-      matchSchema.transform((g) => ({ ...g, opponentAvatarUrl: null as string | null })),
-    ),
+    matches: z.array(matchSchema),
     snapshots: z.array(snapshotSchema),
   })
   .superRefine(({ account, matches, snapshots }, ctx) => {

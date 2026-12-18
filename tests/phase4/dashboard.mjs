@@ -93,6 +93,19 @@ try {
   assert(await slow.isChecked());
   await click('Overview');
   await click('FAQ');
+  const faq = p.getByRole('dialog', { name: 'FAQ' });
+  await faq.getByText('Can you see my password or cookies?').click();
+  assert.match(await faq.locator('details[open] p').innerText(), /^No\./);
+  await faq.getByText('Has Google reviewed this extension?').click();
+  for (const [name, path] of [
+    ['Privacy Policy', '/blob/master/PRIVACY.md'],
+    ['Security Guide', '/blob/master/SECURITY.md'],
+    ['Chrome Web Store', '/cbngfoijldpimjigffioadeojhiodoac'],
+  ]) {
+    const link = faq.getByRole('link', { name, exact: true });
+    assert((await link.getAttribute('href')).endsWith(path));
+    assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
+  }
   await p.getByText('Why does Chrome warn about site access?').click();
   await check('privacy');
   await p.keyboard.press('Escape');

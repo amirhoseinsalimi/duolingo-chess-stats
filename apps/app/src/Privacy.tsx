@@ -12,50 +12,75 @@ export function SyncNotice() {
   );
 }
 
+const project = 'https://github.com/amirhoseinsalimi/duolingo-chess-stats';
+const store = 'https://chromewebstore.google.com/detail/chess-statistics-for-duol/cbngfoijldpimjigffioadeojhiodoac';
+const links = { target: '_blank', rel: 'noopener noreferrer' };
+const privacy = <a href={project + '/blob/master/PRIVACY.md'} {...links}>Privacy Policy</a>;
+const security = <a href={project + '/blob/master/SECURITY.md'} {...links}>Security Guide</a>;
+
 const questions = [
   [
-    'Does anyone receive my games?',
-    'The extension has no server, analytics, ads or crash reporting. It calculates stats in this Chrome profile. Profile pictures can load from external image hosts. The chess site receives page requests during sync.',
+    'What is saved and why?',
+    <>
+      We save nothing on our side. Your data belongs to you. The extension sends us zero bytes.
+      Your Chrome profile keeps your account details, games and ratings so you can see your
+      stats without syncing again. It also remembers your settings, sync progress and backup
+      reminders. It forgets opponent searches when you close the dashboard. Read our {privacy}.
+    </>,
   ],
   [
     'Can you see my password or cookies?',
-    'Sign in on the chess site. The extension never asks for your password. It does not read cookie values or authorization headers, or save sign-in tokens. It uses the results the signed-in page already loads.',
+    'No. You sign in directly on Duolingo. The extension never asks for your password. It reads neither your password nor your cookies. It uses the game results Duolingo shows you after you sign in.',
+  ],
+  [
+    'Does anything leave my browser?',
+    'When you sync, Chrome asks Duolingo for your match history. If pictures are on, Chrome also asks Duolingo’s image providers for the pictures you see. They can see your IP address and which pictures you request. We receive none of this information. Files you export go to your downloads.',
+  ],
+  [
+    'Has Google reviewed this extension?',
+    <>
+      Yes. Google approved the extension for publication in the{' '}
+      <a href={store} {...links}>Chrome Web Store</a>. Google’s{' '}
+      <a href="https://developer.chrome.com/docs/webstore/review-process" {...links}>review process</a>{' '}
+      checks for harmful software and misuse of personal data.
+      You can read our {privacy} and {security}.
+    </>,
   ],
   [
     'Why does Chrome warn about site access?',
-    'Chrome grants access to the chess site so the extension can find and reuse your history tab. The two page scripts run only on the chess history path. They observe results and scroll the list. The only other requested permission is storage for sync progress and your sync speed preference.',
+    'Chrome asks for access to Duolingo so the extension can find your match history tab and use it for sync. The extension reads results and scrolls only on the chess history page. It also asks Chrome to remember your sync progress and speed setting.',
   ],
   [
     'What happens when I visit match history?',
-    'A temporary observer starts early so it can catch the first results. It looks at matching history and profile responses. On an ordinary visit it discards the buffer and detaches. Only a sync you start can save games. Stop keeps completed batches.',
+    'The extension briefly holds the first results in memory while it checks whether you started a sync. If you didn’t, it discards them. If you stop a sync, games already saved stay in your browser.',
   ],
   [
     'How do I control profile pictures?',
-    'Sync saves validated picture URLs locally. Pictures load from two external image hosts for human opponents without a referring page. Like other image requests, they expose your IP address to the host. Turn off Show profile pictures in Settings to use initials and stop picture requests. Backups exclude picture URLs.',
+    'Turn off Show profile pictures in Settings to see initials and stop loading pictures. Sync saves picture links in Chrome. Full backups keep those links, so pictures can appear again after you restore.',
   ],
   [
-    'What is saved and why?',
-    'Your account ID and username separate accounts. Match IDs prevent duplicates and help estimate dates. Results, colors, opponent types, names, IDs and ratings power filters and comparisons. The app also keeps rating samples, capture times, sync and backup status, and preferences. Opponent searches stay in the open dashboard.',
+    'Can this change my Duolingo account?',
+    'The extension never plays moves, submits lessons or changes your settings. Sync opens or reloads your match history and scrolls through it. Duolingo may limit requests.',
   ],
   [
-    'Can this change my account?',
-    'Sync opens or reloads and scrolls the history page. It does not play moves, submit lessons or change account settings. The site may limit requests or restrict your account. Review its terms before syncing.',
-  ],
-  [
-    'Who can see my local data?',
-    'Anyone with access to this Chrome profile may see all saved accounts, even after you sign out of the site. The extension adds no encryption. Use a separate browser profile on shared devices.',
+    'Who can see my saved games?',
+    'Anyone who uses your Chrome profile can see the saved games for all your accounts, even after you sign out of Duolingo. On a shared computer, use a separate Chrome profile.',
   ],
   [
     'Are backups safe to share?',
-    'JSON and CSV files are unencrypted. They can identify you and your opponents. A full backup includes all saved accounts. Keep files private, import only trusted backups and hide names and IDs in screenshots.',
+    'No. Anyone with the file can read it. Full backups include every saved account and may contain player names, IDs and picture links. Keep backups and exported games private. Only restore files you trust.',
   ],
   [
     'How do I delete my data?',
-    'Remove Chess Statistics from Chrome to clear its local storage. Disabling it or signing out keeps saved history. Delete downloaded files and their copies separately. This leaves your online match history untouched.',
+    'Remove the extension from Chrome to erase the games and settings it saved. Signing out or turning the extension off keeps them. Delete downloaded files and copies separately. Your match history on Duolingo stays the same.',
   ],
   [
-    'How can I verify these claims?',
-    'Check the installed manifest and source. In the dashboard open Chrome DevTools, select Network, then reload. Switch off profile pictures to check that dashboard assets come only from the extension. The separate history tab makes its own requests. See the project security guide for the full checklist.',
+    'How can I check what the extension does?',
+    <>
+      Our {privacy} explains what stays in Chrome and when your browser contacts other sites.
+      Our {security} shows how to check those connections yourself. You can also{' '}
+      <a href={project} {...links}>read the code on GitHub</a>.
+    </>,
   ],
 ] as const;
 
@@ -86,13 +111,14 @@ export function Privacy() {
           </div>
           <div className="faq-body">
             <Dialog.Description>
-              Chess Statistics v{version} is independent and free forever. It has no affiliation
-              with the chess site or endorsement from it. Chess Statistics uses its own name and rook
-              icon. Third-party trademarks belong to their respective owners.
+              Chess Statistics for Duolingo v{version} is independent and free forever.
+              Duolingo does not sponsor or endorse it.{' '}
+              <a href={store} {...links}>View in the Chrome Web Store</a>
             </Dialog.Description>
             <p>
-              Use at your own risk. Automated sync may violate the site’s terms and lead to
-              account restrictions.
+              Use at your own risk. Automatic sync may break{' '}
+              <a href="https://www.duolingo.com/terms" {...links}>Duolingo’s terms</a>{' '}
+              and lead to account restrictions.
             </p>
             {questions.map(([question, answer]) => (
               <details

@@ -134,7 +134,7 @@ export function Transfer({ db, data, games, reload, intro, busy }: Props) {
             [
               {
                 ...data,
-                matches: games,
+                matches: games.map((game) => ({ ...game, opponentAvatarUrl: null })),
                 snapshots: [],
                 account: {
                   accountId: data.account.accountId,

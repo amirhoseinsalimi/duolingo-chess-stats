@@ -12,7 +12,7 @@ The extension also stores sync progress, dashboard preferences, filters, and bac
 
 Match history, account information, preferences, and validated opponent picture URLs are stored locally in the extension’s Chrome profile. The developer does not receive this information. The extension has no project backend and does not transmit match history to the developer or other analytics services.
 
-You may export JSON or CSV backups. These files are unencrypted and can contain information about you and your opponents. Keep them private and delete them when no longer needed.
+Full JSON backups include links to opponent pictures, without the images themselves. Restoring a backup keeps valid links. If pictures are enabled, Chrome may request those images when you view the games. Filtered JSON and CSV exports omit picture links. These files are unencrypted and can contain information about you and your opponents. Keep them private and delete them when no longer needed.
 
 ## Information shared with third parties
 
@@ -32,4 +32,4 @@ The extension does not encrypt local records, exports, or backups. Anyone with a
 
 This policy may be updated when the extension’s data handling changes. For questions or security concerns, use the project’s [GitHub Issues](https://github.com/amirhoseinsalimi/duolingo-chess-stats/issues). Do not post personal match data or backup files in an issue.
 
-Last updated: December 13, 2026
+Last updated: December 18, 2026

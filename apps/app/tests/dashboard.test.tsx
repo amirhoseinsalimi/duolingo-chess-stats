@@ -267,7 +267,7 @@ it('explains sync and privacy before the first import and restores focus on Esca
   const disclosure = screen.getByText('Can you see my password or cookies?');
   await user.click(disclosure);
   expect(disclosure.closest('details')?.open).toBe(true);
-  expect(dialog.textContent).toContain('unencrypted');
+  expect(dialog.textContent).toContain('Anyone with the file can read it.');
   await user.keyboard('{Escape}');
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(document.activeElement).toBe(faq);
