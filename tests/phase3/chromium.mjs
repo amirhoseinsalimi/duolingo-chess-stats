@@ -34,6 +34,7 @@ try {
       return route.fulfill({
         contentType: 'text/html',
         body: `<!doctype html><div id="list" style="overflow:auto;height:200px"></div><script>
+ window.dispatchEvent(new Event('dcs:release'));
  const listEl=document.getElementById('list');
  async function load(second){
  const path='/chess/1/1/matches?matchesLimit=20';

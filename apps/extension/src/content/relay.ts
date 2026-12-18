@@ -3,6 +3,9 @@ import { jitter } from '../background/controller';
 import { detector, inspect, readRows, scrollPanel } from './dom';
 import { project } from './network';
 
+const channel = 'dcs:history:' + crypto.randomUUID();
+window.dispatchEvent(new CustomEvent('dcs:connect:v2', { detail: channel, cancelable: true }));
+
 let slowSync = true;
 let pages = 0;
 let resumeAt = 0;
@@ -20,7 +23,7 @@ function close() {
   if (closed) return;
   closed = true;
   clearTimeout(timer);
-  window.dispatchEvent(new Event('dcs:release'));
+  window.dispatchEvent(new Event(channel + ':release'));
   window.removeEventListener('message', onMessage);
   chrome.runtime.onMessage.removeListener(cancel);
 }
@@ -44,7 +47,7 @@ function onMessage(message: MessageEvent) {
     closed ||
     message.source !== window ||
     message.origin !== location.origin ||
-    message.data?.channel !== 'dcs.history.v1'
+    message.data?.channel !== channel
   )
     return;
   const event = message.data.event;
@@ -133,6 +136,6 @@ void chrome.runtime.sendMessage({ channel: 'ready' }).then(async (id: unknown) =
   run = id;
   slowSync = await readSlowSync().catch(() => true);
   if (closed) return;
-  window.dispatchEvent(new Event('dcs:observe'));
+  window.dispatchEvent(new Event(channel + ':observe'));
   schedule();
 }, close);

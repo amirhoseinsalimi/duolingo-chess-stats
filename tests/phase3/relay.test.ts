@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { it, expect, vi, afterEach } from 'vitest';
 import { page } from '../phase2/fixtures';
+let channel: string;
 let cancel: (m: unknown) => void;
 const send = vi.fn(async (m: { channel: string; event?: unknown }) =>
   m.channel === 'ready' ? 'test' : true,
@@ -10,7 +11,7 @@ function post(event: unknown, origin = location.origin) {
     new MessageEvent('message', {
       source: window,
       origin,
-      data: { channel: 'dcs.history.v1', event },
+      data: { channel, event },
     }),
   );
 }
@@ -25,6 +26,9 @@ async function start(settings: { slowSync?: boolean } = {}) {
       onMessage: { addListener: (h: typeof cancel) => (cancel = h), removeListener: vi.fn() },
     },
   });
+  window.addEventListener('dcs:connect:v2', (e) => {
+    channel = (e as CustomEvent<string>).detail;
+  }, { once: true });
   await import('../../apps/extension/src/content/relay');
   await vi.advanceTimersByTimeAsync(0);
 }
