@@ -353,13 +353,12 @@ export function Dashboard({ db, bridge }: Props) {
                 {status.hidden ? 'Syncing in the background' : 'Syncing matches'}
               </strong>
               <p>
-                {status.scanned} scanned · {status.added} new · {status.stored} stored ·{' '}
-                {status.depth}% scrolled
+                {status.scanned} scanned · {status.added} new · {status.stored} stored
               </p>
               <progress aria-label="Loading matches" />
               {status.hidden && (
                 <p>
-                  If importing slows down, keep match history visible in a{' '}
+                  If loading stalls, match history will open in a separate window. You can also{' '}
                   <button
                     className="link"
                     onClick={() =>
@@ -368,7 +367,7 @@ export function Dashboard({ db, bridge }: Props) {
                         .catch(() => setError('Unable to move the history tab. Open it manually.'))
                     }
                   >
-                    separate window
+                    open it now
                   </button>
                   .
                 </p>

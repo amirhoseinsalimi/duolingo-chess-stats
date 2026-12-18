@@ -82,7 +82,9 @@ it('offers a full sync and backup import on first launch, announces progress and
       depth: 50,
     }),
   );
-  expect(await screen.findByText(/23 scanned/)).toBeTruthy();
+  expect((await screen.findByText(/23 scanned/)).textContent).toBe(
+    '23 scanned · 7 new · 23 stored',
+  );
   await user.click(button('Stop'));
   expect(command).toHaveBeenCalledWith('stop');
 });

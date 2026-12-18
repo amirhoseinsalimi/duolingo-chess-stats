@@ -1,7 +1,7 @@
 import { extensionApi } from '@dcs/browser/api';
 import { openRepository } from '@dcs/browser/repository';
 import { commandSchema, type Command, type StoragePort } from '@dcs/shared';
-import { begin, halt, historyUrl, initial, redirect, stop, type State } from './controller';
+import { begin, halt, historyUrl, initial, redirect, settledTicks, stop, type State } from './controller';
 import { consume } from './engine';
 
 const api = extensionApi();
@@ -117,6 +117,12 @@ function serial<T>(task: (state: State) => Promise<T>) {
   );
   return result;
 }
+async function separateHistory(state: State) {
+  const tab = await api.tabs.get(state.tab);
+  if (!tab.url || redirect(tab.url, true)) return;
+  await api.windows.create({ tabId: state.tab, focused: false, width: 780, height: 760 });
+}
+
 async function command(state: State, action: Command) {
   if (action === 'status') return state.status;
   if (action === 'refresh') {
@@ -131,9 +137,8 @@ async function command(state: State, action: Command) {
   }
   if (action === 'separate') {
     if (state.status.phase === 'syncing') {
-      const tab = await api.tabs.get(state.tab);
-      if (tab.url && !redirect(tab.url, true))
-        await api.windows.create({ tabId: state.tab, focused: false, width: 780, height: 760 });
+      await separateHistory(state);
+      return publish({ ...state, triedSeparate: true });
     }
     return state.status;
   }
@@ -194,6 +199,16 @@ api.runtime.onMessage.addListener((message, sender, reply) => {
     if (!active || doc !== s.documentId || message.run !== s.run) return false;
     try {
       const next = await consume(s, message.event, await database(), new Date().toISOString());
+      if (
+        next.status.phase === 'syncing' &&
+        next.status.hidden &&
+        next.morePages &&
+        next.attempts >= settledTicks &&
+        !next.triedSeparate
+      ) {
+        next.triedSeparate = true;
+        await separateHistory(next).catch(() => undefined);
+      }
       await publish(next);
       if (next.status.phase === 'complete' && next.status.accountId) {
         // A launcher failure must never turn a completed import into a storage error.

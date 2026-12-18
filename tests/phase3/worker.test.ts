@@ -29,7 +29,11 @@ const mock = {
     ),
   },
   tabs: {
-    get: vi.fn(async () => ({ id: 7, url: history })),
+    get: vi.fn(async (): Promise<{ id: number; url: string; active?: boolean }> => ({
+      id: 7,
+      url: history,
+      active: false,
+    })),
     onRemoved: { addListener: (h: typeof remove) => (remove = h) },
     onUpdated: { addListener: (h: typeof navigation) => (navigation = h) },
     query: vi.fn(async () => [{ id: 7, windowId: 3, url: history }]),
@@ -243,4 +247,26 @@ it('binds Firefox messages to one isolated relay when documentId is unavailable'
   expect(await send(data, source)).toBe(true);
   await send({ channel: 'ui', action: 'stop' }, sender);
   expect(mock.tabs.sendMessage).toHaveBeenCalledWith(7, { channel: 'cancel', run }, { frameId: 0 });
+});
+
+it('moves a hidden stalled history tab once and continues the same full sync', async () => {
+  await ui('full');
+  const run = await send({ channel: 'ready' }, relay);
+  const capture = (event: unknown) => send({ channel: 'capture', run, event }, relay);
+  const batch = { type: 'page', accountId: '1', limit: 20, data: page, dom: [] };
+  const sample = { hidden: true, rows: 20, height: 900, bottom: true, pending: false, depth: 100 };
+  await capture(batch);
+  for (let i = 0; i < 5; i++) {
+    await capture({ type: 'tick', sample: { ...sample, pending: true } });
+    await capture({ type: 'tick', sample: { ...sample, bottom: false } });
+  }
+  expect(mock.windows.create).not.toHaveBeenCalled();
+  mock.tabs.get.mockResolvedValueOnce({ id: 7, url: history, active: true });
+  for (let i = 0; i < 7; i++) await capture({ type: 'tick', sample });
+  expect(mock.windows.create).toHaveBeenCalledTimes(1);
+  expect(mock.windows.create).toHaveBeenCalledWith(expect.objectContaining({ tabId: 7, focused: false }));
+  expect(mock.tabs.reload).toHaveBeenCalledTimes(1);
+  expect(await ui('status')).toMatchObject({ phase: 'syncing', stored: 2 });
+  await capture({ ...batch, data: { ...page, paginationToken: null } });
+  expect(await ui('status')).toMatchObject({ phase: 'complete', stored: 2 });
 });

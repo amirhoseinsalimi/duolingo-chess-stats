@@ -45,7 +45,7 @@ export async function consume(
   }
   let games: Match[],
     snapshot: Snapshot | null = null,
-    hasMore: boolean | null = true;
+    hasMore: boolean | null = null;
   try {
     if (event.type === 'page') {
       const data = normalizePage(event.data, accountId, now, event.dom, event.limit);
@@ -77,7 +77,7 @@ export async function consume(
     s.sampled = true;
   }
   s.status.stored = stored;
-  if (hasMore === null) return s;
+  if (event.type === 'page' && hasMore === null) return s;
   s = acceptBatch(s, ids, known, stored, hasMore);
   if (s.status.phase === 'complete' || s.status.phase === 'empty') {
     await db.save({ accountId, lastSyncAt: now }, []);

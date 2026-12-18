@@ -11,5 +11,5 @@ export const reasons: Record<Reason, string> = {
   SCHEMA_DRIFT: 'Match data could not be verified. Saved games are safe.',
   STORAGE_ERROR: 'Could not save this batch. Check local storage.',
   NETWORK_ERROR: 'The site could not load match history.',
-  STALLED: 'Match history stopped responding.',
+  STALLED: 'Match history stopped loading. Keep the history tab visible and try syncing again.',
 };

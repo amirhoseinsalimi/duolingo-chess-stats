@@ -1,6 +1,7 @@
 import type { Reason, Status, Sample } from '@dcs/shared';
 export const historyUrl = 'https://www.duolingo.com/chess-matches';
 export const knownThreshold = 15;
+export const settledTicks = 3;
 export const jitter = (random: number) => 1200 + Math.floor(random * 1301);
 export interface State {
   status: Status;
@@ -11,6 +12,8 @@ export interface State {
   seen: string[];
   consecutive: number;
   attempts: number;
+  morePages: boolean;
+  triedSeparate: boolean;
   height: number;
   rows: number;
   waiting: number;
@@ -40,6 +43,8 @@ export function initial(): State {
     seen: [],
     consecutive: 0,
     attempts: 0,
+    morePages: false,
+    triedSeparate: false,
     height: 0,
     rows: 0,
     waiting: 0,
@@ -94,20 +99,21 @@ export function acceptBatch(
   ids: string[],
   known: string[],
   stored: number,
-  hasMore: boolean,
+  hasMore: boolean | null,
 ): State {
   if (s.status.phase !== 'syncing') return s;
   const { seen, scanned, added, consecutive } = scan(s, ids, known);
   const next = {
     ...s,
     seen: [...seen],
+    morePages: hasMore === true,
     consecutive,
     waiting: 0,
     attempts: scanned === s.status.scanned ? s.attempts : 0,
     status: { ...s.status, stored, scanned, added },
   };
-  if (!scanned && !hasMore) return stored ? halt(next, 'SCHEMA_DRIFT') : finish(next, 'empty');
-  if (!hasMore || (s.status.mode === 'new' && consecutive >= knownThreshold))
+  if (!scanned && hasMore === false) return stored ? halt(next, 'SCHEMA_DRIFT') : finish(next, 'empty');
+  if (hasMore === false || (s.status.mode === 'new' && consecutive >= knownThreshold))
     return finish(next, 'complete');
   return next;
 }
@@ -115,15 +121,17 @@ export function advance(s: State, sample: Sample): State {
   if (s.status.phase !== 'syncing') return s;
   const { depth, hidden, pending, bottom, height, rows } = sample;
   const next = { ...s, status: { ...s.status, depth, hidden } };
-  if (hidden) return { ...next, attempts: 0 };
+  if (hidden && !s.morePages) return { ...next, attempts: 0 };
   if (pending || !s.status.scanned || !rows) {
     next.waiting++;
     if (next.waiting >= 15) return halt(next, pending ? 'STALLED' : 'SCHEMA_DRIFT');
     return { ...next, attempts: 0 };
   }
-  const attempts = bottom && height === s.height && rows === s.rows ? s.attempts + 1 : 0;
+  const settled = bottom && height === s.height && rows === s.rows && hidden === s.status.hidden;
+  const attempts = settled ? s.attempts + 1 : 0;
   const updated = { ...next, height, rows, attempts, waiting: 0 };
-  return attempts >= 3 ? finish(updated, 'complete') : updated;
+  if (s.morePages) return attempts >= 15 ? halt(updated, 'STALLED') : updated;
+  return attempts >= settledTicks ? finish(updated, 'complete') : updated;
 }
 export function redirect(url: string, hasHistory: boolean): Reason | null {
   const u = new URL(url);

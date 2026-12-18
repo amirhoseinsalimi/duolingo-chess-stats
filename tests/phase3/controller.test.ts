@@ -29,8 +29,8 @@ it('keeps full sync going until exhausted and protects empty history', () => {
   expect(acceptBatch(full, [], [], 23, false).status.phase).toBe('halted');
   expect(acceptBatch(full, ['1'], [], 1, false).status.phase).toBe('complete');
 });
-it('waits for three settled bottom attempts, ignoring pending requests, resetting on growth', () => {
-  let s = acceptBatch(run(), ['1'], [], 1, true);
+it('uses settled bottom attempts only for DOM history without pagination data', () => {
+  let s = acceptBatch(run(), ['1'], [], 1, null);
   for (let i = 0; i < 5; i++) s = advance(s, { ...sample, pending: true });
   expect(s.status.phase).toBe('syncing');
   s = advance(advance(s, sample), sample);
@@ -75,4 +75,12 @@ it('distinguishes login, course redirects and user navigation', () => {
   expect(redirect('https://www.duolingo.com/learn', true)).toBe('TAB_NAVIGATED_AWAY');
   expect(redirect('https://www.duolingo.com/chess-matches', true)).toBeNull();
   expect(redirect('https://example.test/chess-matches', false)).toBe('TAB_NAVIGATED_AWAY');
+});
+
+it('never completes at a stationary bottom when Duolingo has another page', () => {
+  let s = acceptBatch(begin('full', 'run', 7, 100), ids(20), [], 20, true);
+  for (let i = 0; i < 6; i++) s = advance(s, sample);
+  expect(s.status.phase).toBe('syncing');
+  for (let i = 0; i < 15; i++) s = advance(s, sample);
+  expect(s.status).toMatchObject({ phase: 'halted', reason: 'STALLED', stored: 20 });
 });
