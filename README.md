@@ -21,6 +21,8 @@ Do you play more games as Black? When do you win most often? This Chrome extensi
 
 ### Chrome Web Store (recommended)
 
+Install once and Chrome **updates the extension automatically**. You’ll get new features and fixes without having to download or install each release yourself.
+
 1. Open [Chess Statistics for Duolingo in the Chrome Web Store](https://chromewebstore.google.com/detail/chess-statistics-for-duol/cbngfoijldpimjigffioadeojhiodoac).
 2. Select **Add to Chrome**, review the permissions, and select **Add extension**.
 
