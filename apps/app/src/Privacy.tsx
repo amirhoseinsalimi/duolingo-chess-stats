@@ -23,7 +23,7 @@ const questions = [
     'What is saved and why?',
     <>
       We save nothing on our side. Your data belongs to you. The extension sends us zero bytes.
-      Your Chrome profile keeps your account details, games and ratings so you can see your
+      Your browser profile keeps your account details, games and ratings so you can see your
       stats without syncing again. It also remembers your settings, sync progress and backup
       reminders. It forgets opponent searches when you close the dashboard. Read our {privacy}.
     </>,
@@ -34,12 +34,12 @@ const questions = [
   ],
   [
     'Does anything leave my browser?',
-    'When you sync, Chrome asks Duolingo for your match history. If pictures are on, Chrome also asks Duolingo’s image providers for the pictures you see. They can see your IP address and which pictures you request. We receive none of this information. Files you export go to your downloads.',
+    'When you sync, your browser asks Duolingo for your match history. If pictures are on, your browser also asks Duolingo’s image providers for the pictures you see. They can see your IP address and which pictures you request. We receive none of this information. Files you export go to your downloads.',
   ],
   [
     'Has Google reviewed this extension?',
     <>
-      Yes. Google approved the extension for publication in the{' '}
+      Google approved the Chrome version for publication in the{' '}
       <a href={store} {...links}>Chrome Web Store</a>. Google’s{' '}
       <a href="https://developer.chrome.com/docs/webstore/review-process" {...links}>review process</a>{' '}
       checks for harmful software and misuse of personal data.
@@ -47,8 +47,8 @@ const questions = [
     </>,
   ],
   [
-    'Why does Chrome warn about site access?',
-    'Chrome asks for access to Duolingo so the extension can find your match history tab and use it for sync. The extension reads results and scrolls only on the chess history page. It also asks Chrome to remember your sync progress and speed setting.',
+    'Why does my browser warn about site access?',
+    'Your browser asks for access to Duolingo so the extension can find your match history tab and use it for sync. The extension reads results and scrolls only on the chess history page. It also asks your browser to remember your sync progress and speed setting.',
   ],
   [
     'What happens when I visit match history?',
@@ -56,7 +56,7 @@ const questions = [
   ],
   [
     'How do I control profile pictures?',
-    'Turn off Show profile pictures in Settings to see initials and stop loading pictures. Sync saves picture links in Chrome. Full backups keep those links, so pictures can appear again after you restore.',
+    'Turn off Show profile pictures in Settings to see initials and stop loading pictures. Sync saves picture links in your browser. Full backups keep those links, so pictures can appear again after you restore.',
   ],
   [
     'Can this change my Duolingo account?',
@@ -64,7 +64,11 @@ const questions = [
   ],
   [
     'Who can see my saved games?',
-    'Anyone who uses your Chrome profile can see the saved games for all your accounts, even after you sign out of Duolingo. On a shared computer, use a separate Chrome profile.',
+    'Anyone who uses your browser profile can see the saved games for all your accounts, even after you sign out of Duolingo. On a shared computer, use a separate browser profile.',
+  ],
+  [
+    'Can I move my games to another browser?',
+    'Yes. In Chrome, Firefox or Edge, open Sync & Backup and choose Export Backup JSON. In the other browser, choose Import Backup JSON, select the file and choose Merge. This copies your saved games and ratings. Future games sync separately in each browser.',
   ],
   [
     'Are backups safe to share?',
@@ -72,12 +76,12 @@ const questions = [
   ],
   [
     'How do I delete my data?',
-    'Remove the extension from Chrome to erase the games and settings it saved. Signing out or turning the extension off keeps them. Delete downloaded files and copies separately. Your match history on Duolingo stays the same.',
+    'Remove the extension from your browser to erase the games and settings it saved. Signing out or turning the extension off keeps them. Delete downloaded files and copies separately. Your match history on Duolingo stays the same.',
   ],
   [
     'How can I check what the extension does?',
     <>
-      Our {privacy} explains what stays in Chrome and when your browser contacts other sites.
+      Our {privacy} explains what stays in your browser and when your browser contacts other sites.
       Our {security} shows how to check those connections yourself. You can also{' '}
       <a href={project} {...links}>read the code on GitHub</a>.
     </>,
@@ -113,7 +117,11 @@ export function Privacy() {
             <Dialog.Description>
               Chess Statistics for Duolingo v{version} is independent and free forever.
               Duolingo does not sponsor or endorse it.{' '}
-              <a href={store} {...links}>View in the Chrome Web Store</a>
+              {location.protocol === 'moz-extension:' || /Edg\//.test(navigator.userAgent) ? (
+                <a href={project} {...links}>View the project on GitHub</a>
+              ) : (
+                <a href={store} {...links}>View in the Chrome Web Store</a>
+              )}
             </Dialog.Description>
             <p>
               Use at your own risk. Automatic sync may break{' '}

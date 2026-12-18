@@ -1,11 +1,12 @@
-/// <reference types="chrome" />
+import { extensionApi } from '@dcs/browser/api';
 import { openRepository } from '@dcs/browser/repository';
 import { commandSchema, type Command, type StoragePort } from '@dcs/shared';
 import { begin, halt, historyUrl, initial, redirect, stop, type State } from './controller';
 import { consume } from './engine';
 
-const dashboardUrl = chrome.runtime.getURL('app.html');
-const popupUrl = chrome.runtime.getURL('popup.html');
+const api = extensionApi();
+const dashboardUrl = api.runtime.getURL('app.html');
+const popupUrl = api.runtime.getURL('popup.html');
 let current: State | undefined;
 let repository: Promise<StoragePort> | undefined;
 let queue = Promise.resolve();
@@ -16,12 +17,12 @@ function database() {
   return (repository ??= openRepository());
 }
 async function focus(id: number, windowId: number) {
-  await chrome.tabs.update(id, { active: true });
-  await chrome.windows.update(windowId, { focused: true });
+  await api.tabs.update(id, { active: true });
+  await api.windows.update(windowId, { focused: true });
 }
 async function openDashboard(faq = false) {
   const url = dashboardUrl + (faq ? '#faq' : '');
-  const contexts = await chrome.runtime.getContexts({ contextTypes: ['TAB'] });
+  const contexts = await api.runtime.getContexts({ contextTypes: ['TAB'] });
   const tab = contexts.find((c) => c.documentUrl?.split(/[?#]/)[0] === dashboardUrl);
   const existing = tab
     ? { id: tab.tabId, windowId: tab.windowId }
@@ -29,17 +30,17 @@ async function openDashboard(faq = false) {
       ? opening
       : null;
   if (existing) {
-    if (faq) await chrome.tabs.update(existing.id, { url });
+    if (faq) await api.tabs.update(existing.id, { url });
     return focus(existing.id, existing.windowId);
   }
-  const created = await chrome.tabs.create({ url, active: true });
+  const created = await api.tabs.create({ url, active: true });
   if (created.id !== undefined)
     opening = { id: created.id, windowId: created.windowId, at: Date.now() };
 }
 async function returnToStats(id: string, tabId: number) {
   const account = (await (await database()).accounts()).find((a) => a.accountId === id);
   if (!account?.preferences.returnAfterSync) return;
-  const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  const [active] = await api.tabs.query({ active: true, lastFocusedWindow: true });
   if (active?.id === tabId && active.url && !redirect(active.url, true)) await openDashboard();
 }
 function expired(state: State) {
@@ -83,20 +84,23 @@ async function publish(s: State) {
     await cached(s);
   current = { ...s, lastActivity: Date.now() };
   watch(current);
-  await chrome.storage.session.set({ sync: current });
-  void chrome.runtime
+  await api.storage.session.set({ sync: current });
+  void api.runtime
     .sendMessage({ channel: 'progress', status: current.status })
     .catch(() => undefined);
   if (s.status.phase !== 'syncing' && s.documentId) {
-    void chrome.tabs
-      .sendMessage(s.tab, { channel: 'cancel', run: s.run }, { documentId: s.documentId })
+    const target = s.documentId.startsWith('relay:')
+      ? { frameId: 0 }
+      : { documentId: s.documentId };
+    void api.tabs
+      .sendMessage(s.tab, { channel: 'cancel', run: s.run }, target)
       .catch(() => undefined);
   }
   return current.status;
 }
 async function restore(): Promise<State> {
   if (!current) {
-    const { sync } = (await chrome.storage.session.get('sync')) as { sync?: State };
+    const { sync } = (await api.storage.session.get('sync')) as { sync?: State };
     current = sync ?? initial();
     if (!sync) await cached(current);
     watch(current);
@@ -127,30 +131,30 @@ async function command(state: State, action: Command) {
   }
   if (action === 'separate') {
     if (state.status.phase === 'syncing') {
-      const tab = await chrome.tabs.get(state.tab);
+      const tab = await api.tabs.get(state.tab);
       if (tab.url && !redirect(tab.url, true))
-        await chrome.windows.create({ tabId: state.tab, focused: false, width: 780, height: 760 });
+        await api.windows.create({ tabId: state.tab, focused: false, width: 780, height: 760 });
     }
     return state.status;
   }
   if (action === 'stop') return publish(stop(state));
   if (state.status.phase === 'syncing') return state.status;
-  const [existing] = await chrome.tabs.query({ url: [historyUrl, historyUrl + '/*'] });
-  const tab = existing ?? (await chrome.tabs.create({ url: 'about:blank', active: false }));
+  const [existing] = await api.tabs.query({ url: [historyUrl, historyUrl + '/*'] });
+  const tab = existing ?? (await api.tabs.create({ url: 'about:blank', active: false }));
   if (tab.id === undefined) throw new Error('TAB_CLOSED');
   const next = begin(action, crypto.randomUUID(), tab.id, Date.now());
   await publish(next);
   try {
     // A fresh document replays Duolingo's own initial page load, never its private requests.
-    if (existing?.url === historyUrl) await chrome.tabs.reload(tab.id);
-    else await chrome.tabs.update(tab.id, { url: historyUrl });
+    if (existing?.url === historyUrl) await api.tabs.reload(tab.id);
+    else await api.tabs.update(tab.id, { url: historyUrl });
   } catch {
     return publish(halt(next, 'TAB_CLOSED'));
   }
   return next.status;
 }
-chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || !sender.url || !message) return false;
+api.runtime.onMessage.addListener((message, sender, reply) => {
+  if (sender.id !== api.runtime.id || !sender.url || !message) return false;
   const page = sender.url.split(/[?#]/)[0];
   if (message.channel === 'ui' && (page === dashboardUrl || page === popupUrl)) {
     const action = commandSchema.safeParse(message.action);
@@ -159,15 +163,22 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     return true;
   }
   const tab = sender.tab?.id;
+  // Older Firefox releases omit documentId. Bind captures to the isolated relay instead.
+  const doc = sender.documentId ?? (
+    dashboardUrl.startsWith('moz-extension:') &&
+    typeof message.relayId === 'string' &&
+    /^[a-f0-9-]{36}$/.test(message.relayId)
+      ? 'relay:' + message.relayId
+      : null
+  );
   if (
     tab === undefined ||
     sender.frameId !== 0 ||
-    !sender.documentId ||
+    !doc ||
     redirect(sender.url, true) !== null
   )
     return false;
   if (message.channel !== 'ready' && message.channel !== 'capture') return false;
-  const doc = sender.documentId;
   void serial(async (s) => {
     const active =
       s.tab === tab && s.status.phase === 'syncing' && (!s.documentId || doc === s.documentId);
@@ -196,14 +207,14 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   }).then(reply, () => reply(false));
   return true;
 });
-chrome.tabs.onRemoved.addListener((id) => {
+api.tabs.onRemoved.addListener((id) => {
   if (opening?.id === id) opening = undefined;
   if (current && current.tab !== id) return;
   void serial(async (s) => {
     if (s.tab === id && s.status.phase === 'syncing') await publish(halt(s, 'TAB_CLOSED'));
   });
 });
-chrome.tabs.onUpdated.addListener((id, change) => {
+api.tabs.onUpdated.addListener((id, change) => {
   if (current && current.tab !== id) return;
   if (!change.url && change.status !== 'loading') return;
   void serial(async (s) => {
@@ -214,14 +225,14 @@ chrome.tabs.onUpdated.addListener((id, change) => {
     )
       return;
     if (!change.url && !s.documentId) return;
-    const url = change.url ?? (await chrome.tabs.get(id).catch(() => undefined))?.url;
+    const url = change.url ?? (await api.tabs.get(id).catch(() => undefined))?.url;
     const reason = url ? redirect(url, !!s.status.scanned) : 'TAB_NAVIGATED_AWAY';
     if (reason) await publish(halt(s, reason));
   });
 });
-chrome.commands.onCommand.addListener((name) => {
+api.commands.onCommand.addListener((name) => {
   if (name === 'open-stats') void serial(() => openDashboard());
 });
-chrome.omnibox.onInputEntered.addListener(() => {
+api.omnibox.onInputEntered.addListener(() => {
   void serial(() => openDashboard());
 });

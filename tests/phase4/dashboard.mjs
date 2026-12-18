@@ -106,7 +106,7 @@ try {
     assert((await link.getAttribute('href')).endsWith(path));
     assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
   }
-  await p.getByText('Why does Chrome warn about site access?').click();
+  await p.getByText('Why does my browser warn about site access?').click();
   await check('privacy');
   await p.keyboard.press('Escape');
   assert.equal(await p.getByRole('dialog').count(), 0);

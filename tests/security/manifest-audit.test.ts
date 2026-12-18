@@ -87,3 +87,26 @@ it('ships the declared MV3 entry points, navigation shortcuts and PNG sizes', ()
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([size, size]);
   }
 });
+
+it.each(['edge', 'firefox'])('checks the %s build against the Chrome permission boundary', target => {
+  const { key, minimum_chrome_version, background, ...shared } = JSON.parse(read(base + 'manifest.json'));
+  expect(key).toBeTruthy();
+  const dir = 'dist/' + target + '/';
+  const manifest = JSON.parse(read(dir + 'manifest.json'));
+  expect(manifest).toEqual(target === 'edge'
+    ? { ...shared, minimum_chrome_version, background }
+    : {
+        ...shared,
+        background: { scripts: ['worker.js'], type: 'module' },
+        browser_specific_settings: {
+          gecko: {
+            id: 'duolingo-chess-stats@amirhoseinsalimi.github.io',
+            strict_min_version: '142.0',
+            data_collection_permissions: { required: ['websiteContent'] },
+          },
+        },
+      });
+  for (const file of ['app.js', 'popup.js', 'relay.js', 'worker.js', 'observer.js']) {
+    expect(read(dir + file)).toBe(read(base + 'dist/' + file));
+  }
+});

@@ -1,6 +1,20 @@
-# Chrome Web Store release preparation
+# Desktop extension release preparation
 
-## Candidate
+## Packages and store submissions
+
+Build with `pnpm build`. For local testing, `python3 scripts/package-release.py --preview` writes test ZIPs and checksums to `dist/preview` without changing release artifacts. For publication, select an unused release version, commit the reviewed files, build again and run `python3 scripts/package-release.py`. Use the versioned archives in `dist`.
+
+| Destination | ZIP suffix | Before submitting |
+| --- | --- | --- |
+| Chrome Web Store | `-VERSION.zip` | Keep the current listing and extension ID. |
+| Microsoft Edge Add-ons | `-VERSION-edge.zip` | Use a separate listing. Test the extracted ZIP in Edge. |
+| Firefox Add-ons | `-VERSION-firefox.zip` | Run `web-ext lint --source-dir dist/firefox`. Submit the matching `-VERSION-source.zip` and build instructions for review. Distribute Mozilla’s signed XPI to Firefox users. |
+
+All listings use **Chess Statistics for Duolingo**. The store ZIPs contain no development key or update URL. Keep the Gecko ID stable after first submission. The Firefox build targets desktop 142+ and declares `websiteContent` because it requests opponent picture links taken from game history. Verify the declaration against the [Mozilla data categories](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/) before submission. Explain that image hosts receive requests when pictures are enabled. No game history is sent to a project server.
+
+For Firefox source review, extract the source archive, use Node.js 24 and pnpm 12.8.1, run `pnpm install --frozen-lockfile` and `pnpm build`, then compare `dist/firefox` with the submitted ZIP. The compiled React DOM library includes its own HTML setters. Application code forbids raw HTML insertion through ESLint.
+
+## Chrome Web Store candidate
 
 - Product name: **Chess Statistics for Duolingo**
 - Publisher declaration: choose trader or non-trader based on the publisher’s actual purpose. A free personal project may be non-trader. Google requires an accurate self-declaration.

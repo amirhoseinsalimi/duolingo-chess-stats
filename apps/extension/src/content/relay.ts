@@ -1,8 +1,11 @@
+import { extensionApi } from '@dcs/browser/api';
 import { pagesPerPause, pauseSeconds, readSlowSync } from '@dcs/browser/pacing';
 import { jitter } from '../background/controller';
 import { detector, inspect, readRows, scrollPanel } from './dom';
 import { project } from './network';
 
+const api = extensionApi();
+const relayId = crypto.randomUUID();
 const channel = 'dcs:history:' + crypto.randomUUID();
 window.dispatchEvent(new CustomEvent('dcs:connect:v2', { detail: channel, cancelable: true }));
 
@@ -25,7 +28,7 @@ function close() {
   clearTimeout(timer);
   window.dispatchEvent(new Event(channel + ':release'));
   window.removeEventListener('message', onMessage);
-  chrome.runtime.onMessage.removeListener(cancel);
+  api.runtime.onMessage.removeListener(cancel);
 }
 function cancel(message: { channel: string; run: string }) {
   if (message.channel === 'cancel' && message.run === run) close();
@@ -34,7 +37,7 @@ async function forward(event: unknown) {
   if (closed) return false;
   if (!run) return false;
   try {
-    const active = await chrome.runtime.sendMessage({ channel: 'capture', run, event });
+    const active = await api.runtime.sendMessage({ channel: 'capture', relayId, run, event });
     if (active !== true) close();
   } catch {
     close();
@@ -126,9 +129,9 @@ async function tick() {
   ) scrollPanel();
   schedule();
 }
-chrome.runtime.onMessage.addListener(cancel);
+api.runtime.onMessage.addListener(cancel);
 window.addEventListener('message', onMessage);
-void chrome.runtime.sendMessage({ channel: 'ready' }).then(async (id: unknown) => {
+void api.runtime.sendMessage({ channel: 'ready', relayId }).then(async (id: unknown) => {
   if (typeof id !== 'string' || closed) {
     close();
     return;

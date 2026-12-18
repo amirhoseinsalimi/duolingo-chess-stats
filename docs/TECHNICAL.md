@@ -9,7 +9,7 @@
    grep -rhE 'https?://' apps/extension/dist/ | grep -oE 'https?://[[:alnum:]_.:-]+' | sort | uniq -c
    ```
 
-3. Confirm the build and test commands below passed on the same sources. After loading, verify the ID is `kbkcjjackbeopmhlaiemgfdeejkebknk`. The pinned public key gives the unpacked extension a stable origin across rebuilds. The ID alone cannot authenticate a build.
+3. Confirm the build and test commands below passed on the same sources. For the unpacked Chrome build only, verify the ID is `kbkcjjackbeopmhlaiemgfdeejkebknk`. The pinned public key gives the unpacked extension a stable origin across rebuilds. The ID alone cannot authenticate a build.
 
 ### URL inventory
 
@@ -19,12 +19,18 @@
 
 ## Data flow and trust boundaries
 
-- `apps/extension` builds the MV3 worker, popup, observer and relay. The popup, keyboard command and omnibox share one dashboard launcher. The worker serializes commands and saves transient state in Chrome session storage.
-- A user starts sync. Chrome opens or reloads the history tab. The main-world observer reads responses to Duolingo's own fetch and XHR calls for match history and profile data. The isolated relay checks page events, inspects visible rows and scrolls the history panel in paced steps. It continues when hidden. The worker requires pagination evidence before declaring a hidden tab complete. A user can move the running history tab to a separate window without starting another sync. The site controls pagination and authentication. The extension does not read cookies or issue its own authenticated requests.
+- `apps/extension` builds the MV3 worker, popup, observer and relay. The popup, keyboard command and omnibox share one dashboard launcher. The worker serializes commands and saves transient state in browser session storage.
+- A user starts sync. The browser opens or reloads the history tab. The main-world observer reads responses to Duolingo's own fetch and XHR calls for match history and profile data. The isolated relay checks page events, inspects visible rows and scrolls the history panel in paced steps. It continues when hidden. The worker requires pagination evidence before declaring a hidden tab complete. A user can move the running history tab to a separate window without starting another sync. The site controls pagination and authentication. The extension does not read cookies or issue its own authenticated requests.
 - Treat page data as untrusted. A script on the page could imitate a page event. Validation limits accepted fields and checks account consistency. It cannot prove a game happened. DOM fallback needs a stable identity. Rows without enough information cannot safely be deduplicated.
 - `packages/shared` contains Zod contracts, text and URL checks, normalization, filters, analytics, backup validation and ports. Plausible Unix seconds in recognized IDs give estimated dates. The exact event represented is unknown. The repository applies the same inference to older undated Oscar records on read and export without rewriting the original records.
 - `packages/browser` implements messaging and IndexedDB access. In `duo-chess-local-db`, account and match IDs identify games. Account and observation time identify Elo samples. Each saved batch survives a stopped sync. JSON imports are limited to 50 MB and 50,000 games. Replace affects accounts included in the backup.
 - `apps/app` renders the dashboard with React and SVG from local records. The extension page policy blocks network connections and plugins, restricts scripts, styles and fonts to packaged assets, and limits images to the extension and the two image hosts. Never commit live captures, exports, keys or profile data. Use synthetic fixtures only.
+
+## Desktop browser builds
+
+One build produces the Chrome development directory at `apps/extension/dist`, the Edge directory at `dist/edge` and the Firefox directory at `dist/firefox`. All three share the same executable files, database schema, JSON v1 codec and CSV writer. The packaged Chrome and Edge manifests omit the development key. Firefox uses a module background script and a stable Gecko ID. It uses the promise-based `browser` namespace. When Firefox omits the native document ID, the isolated relay generates a separate per-document ID. The worker still checks the extension, top frame, history URL, tab and sync run.
+
+Each installation has its own IndexedDB database. A full export transfers all accounts, games, rating snapshots and saved account preferences. Browser-local options such as slow sync and whether to display pictures stay with the installation. The app never copies sign-in sessions. Filtered JSON is a single-account subset. Merge it to avoid replacing a larger history with a subset.
 
 ## Storage upgrades
 
@@ -41,6 +47,8 @@ pnpm test:dashboard && pnpm test:chromium
 ```
 
 Build before testing because the security suite inspects the generated files. The build recreates `apps/extension/dist/` and uses relative asset paths and stable filenames. Keep the workspace package and manifest versions in sync. The offline tests use synthetic histories, fake IndexedDB, MSW and browser request interception. The browser suites require a Playwright-compatible Chromium with unpacked extension support. Set `CHROMIUM_PATH` to its executable if the Playwright cache is empty. The dashboard suite includes axe checks and reports five navigation-to-render timings plus five filter changes with 5,000 synthetic games. On Linux, run `DCS_HEADED=1 xvfb-run -a pnpm test:chromium` to exercise background sync with a window and normal browser throttling.
+
+Run `pnpm test:firefox` to test Firefox sync with synthetic history. Run `EDGE_PATH=/path/to/msedge CHROME_PATH=/path/to/google-chrome pnpm test:transfers` to move files through all three browsers. Omit `CHROME_PATH` to use Playwright Chromium. Set `FIREFOX_PATH` if Firefox is outside PATH. These tests use disposable profiles. For extension page automation the Firefox test process enables WebDriver system access and the Chrome test process enables extension debugging. Keep those options out of personal profiles. The Firefox test feeds the exported bytes to the file input as a File because WebDriver's file picker API does not support extension pages.
 
 For a live smoke test, open the popup twice and check that one dashboard remains. Test both launchers from a second tab. Run Full Sync with history visible, compare totals and outcomes against the site, then reload the dashboard. Verify the totals persist without a history request. Run Sync New and check that known games are skipped. Inspect both themes, chart summaries, streaks and a page of games.
 

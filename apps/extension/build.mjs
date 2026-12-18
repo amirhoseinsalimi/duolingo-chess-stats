@@ -1,5 +1,5 @@
 import { collectNotices, writeNotices } from './notices.mjs';
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { URL, fileURLToPath } from 'node:url';
 import tailwind from '@tailwindcss/vite';
@@ -78,3 +78,24 @@ for (const [root, name] of [
 }
 
 await writeNotices(extension, outDir);
+
+const manifest = JSON.parse(await readFile(join(outDir, 'manifest.json'), 'utf8'));
+delete manifest.key;
+for (const target of ['edge', 'firefox']) {
+  const dir = join(extension, '../../dist', target);
+  await rm(dir, { recursive: true, force: true });
+  await cp(outDir, dir, { recursive: true });
+  const variant = { ...manifest };
+  if (target === 'firefox') {
+    delete variant.minimum_chrome_version;
+    variant.background = { scripts: ['worker.js'], type: 'module' };
+    variant.browser_specific_settings = {
+      gecko: {
+        id: 'duolingo-chess-stats@amirhoseinsalimi.github.io',
+        strict_min_version: '142.0',
+        data_collection_permissions: { required: ['websiteContent'] },
+      },
+    };
+  }
+  await writeFile(join(dir, 'manifest.json'), JSON.stringify(variant, null, 2) + '\n');
+}

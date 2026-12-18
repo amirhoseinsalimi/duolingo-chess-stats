@@ -219,3 +219,28 @@ it('accepts a delayed loading event but halts on a replacement history document'
   expect(await send({ channel: 'ready' }, { ...relay, documentId: 'replacement' })).toBeNull();
   expect(await ui('status')).toMatchObject({ reason: 'TAB_NAVIGATED_AWAY' });
 });
+
+it('binds Firefox messages to one isolated relay when documentId is unavailable', async () => {
+  const origin = 'moz-extension://example/';
+  const firefox = {
+    ...mock,
+    runtime: { ...mock.runtime, getURL: (file: string) => origin + file },
+  };
+  vi.stubGlobal('browser', firefox);
+  await load();
+  const source = { id: 'example', url: history, tab: { id: 7 }, frameId: 0 };
+  const sender = { id: 'example', url: origin + 'popup.html' };
+  const relayId = 'c3559074-6018-4bec-9d22-43caaee72ed1';
+  await send({ channel: 'ui', action: 'new' }, sender);
+  expect(await send({ channel: 'ready' }, source)).toBeUndefined();
+  const run = await send({ channel: 'ready', relayId }, source);
+  expect(run).toEqual(expect.any(String));
+  const data = {
+    channel: 'capture', run, relayId,
+    event: { type: 'page', accountId: '1', limit: 20, data: page, dom: [] },
+  };
+  expect(await send({ ...data, relayId: relayId.replace('c', 'b') }, source)).toBe(false);
+  expect(await send(data, source)).toBe(true);
+  await send({ channel: 'ui', action: 'stop' }, sender);
+  expect(mock.tabs.sendMessage).toHaveBeenCalledWith(7, { channel: 'cancel', run }, { frameId: 0 });
+});

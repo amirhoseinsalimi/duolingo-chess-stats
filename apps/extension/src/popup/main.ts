@@ -1,6 +1,8 @@
+import { extensionApi } from '@dcs/browser/api';
 import { reasons } from '@dcs/browser/messages';
 import { ExtensionBridgeClient } from '@dcs/browser/client';
 import type { Command, DuolingoBridgePort, Status } from '@dcs/shared';
+const api = extensionApi();
 const bridge: DuolingoBridgePort = new ExtensionBridgeClient();
 const titles = {
   idle: 'Ready to sync',
@@ -68,7 +70,7 @@ async function request(action: Command) {
     }
   }
 }
-text('version', 'v' + chrome.runtime.getManifest().version);
+text('version', 'v' + api.runtime.getManifest().version);
 for (const action of ['new', 'full', 'stop', 'open', 'faq'] as const)
   button(action).addEventListener('click', () => void request(action));
 bridge.subscribe((state) => {

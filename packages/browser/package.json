@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./api": "./src/api.ts",
     "./repository": "./src/repository.ts",
     "./messages": "./src/messages.ts",
     "./pacing": "./src/pacing.ts",

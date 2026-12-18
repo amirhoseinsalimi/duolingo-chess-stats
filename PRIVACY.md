@@ -1,18 +1,18 @@
 # Privacy Policy
 
-**Chess Statistics for Duolingo** is an independent Chrome extension. It is free, with no ads, analytics, project server, or remote error reporting.
+**Chess Statistics for Duolingo** is an independent browser extension. It is free, with no ads, analytics, project server, or remote error reporting.
 
 ## Information the extension handles
 
 When you start a sync, the extension reads chess match history and the account identity shown by the signed-in chess history page. Depending on information available from the site, this can include account ID and username, match IDs, results, piece color, opponent names and IDs, opponent type, ratings, match times, and profile picture URLs.
 
-The extension also stores sync progress, dashboard preferences, filters, and backup reminders. Typed searches remain in dashboard memory and are not saved. Temporary sync state is kept in Chrome session storage and cleared when the sync ends.
+The extension also stores sync progress, dashboard preferences, filters, and backup reminders. Typed searches remain in dashboard memory and are not saved. Sync progress stays in browser session storage. The list of scanned game IDs is cleared when sync ends.
 
 ## Where information is stored
 
-Match history, account information, preferences, and validated opponent picture URLs are stored locally in the extension’s Chrome profile. The developer does not receive this information. The extension has no project backend and does not transmit match history to the developer or other analytics services.
+Match history, account information, preferences, and validated opponent picture URLs are stored locally in the extension’s browser profile. Chrome, Firefox and Edge keep separate local databases. To move games, export a backup and import it into the other browser. The developer does not receive this information. The extension has no project backend and does not transmit match history to the developer or other analytics services.
 
-Full JSON backups include links to opponent pictures, without the images themselves. Restoring a backup keeps valid links. If pictures are enabled, Chrome may request those images when you view the games. Filtered JSON and CSV exports omit picture links. These files are unencrypted and can contain information about you and your opponents. Keep them private and delete them when no longer needed.
+Full JSON backups include links to opponent pictures, without the images themselves. Restoring a backup keeps valid links. If pictures are enabled, your browser may request those images when you view the games. Filtered JSON and CSV exports omit picture links. These files are unencrypted and can contain information about you and your opponents. Keep them private and delete them when no longer needed.
 
 ## Information shared with third parties
 
@@ -22,11 +22,11 @@ If profile pictures are enabled, the dashboard loads visible opponent images fro
 
 ## Retention and deletion
 
-Locally stored records remain in your Chrome profile until you remove the extension or clear its data. Signing out of the chess website or disabling the extension does not delete saved history. Exported files remain until you delete them. Uninstalling the extension removes its local database and settings but does not affect records held by the chess website.
+Locally stored records remain in your browser profile until you remove the extension or clear its data. Signing out of the chess website or disabling the extension does not delete saved history. Exported files remain until you delete them. Uninstalling the extension removes its local database and settings but does not affect records held by the chess website.
 
 ## Security and shared devices
 
-The extension does not encrypt local records, exports, or backups. Anyone with access to your Chrome profile may be able to view saved history. Use a separate browser profile on shared devices.
+The extension does not encrypt local records, exports, or backups. Anyone with access to your browser profile may be able to view saved history. Use a separate browser profile on shared devices.
 
 ## Changes and contact
 

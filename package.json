@@ -14,6 +14,8 @@
     "lint": "eslint . --max-warnings 0",
     "build": "node apps/extension/build.mjs",
     "test": "vitest run",
+    "test:firefox": "node tests/browsers/firefox-sync.mjs",
+    "test:transfers": "node tests/browsers/transfers.mjs",
     "test:dashboard": "node tests/phase4/dashboard.mjs",
     "test:chromium": "node tests/phase3/chromium.mjs"
   },

@@ -1,4 +1,5 @@
 """Package an already built, reviewed checkout without author or local file metadata."""
+from argparse import ArgumentParser
 from hashlib import sha256
 from json import dumps, loads
 from pathlib import Path
@@ -24,16 +25,21 @@ def package(filename, items):
     with ZipFile(path) as archive:
         if archive.testzip() or any(archive.read(k) != v for k, v in items.items()):
             raise RuntimeError(f"Archive verification failed for {filename}")
-    return f"{sha256(path.read_bytes()).hexdigest()}  {filename}\n"
+    return f"{sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
 
 
 def main():
-    if git("status", "--porcelain", "--untracked-files=no"):
+    parser = ArgumentParser()
+    parser.add_argument("--preview", action="store_true", help="Package local test builds without a source archive")
+    preview = parser.parse_args().preview
+    if not preview and git("status", "--porcelain", "--untracked-files=no"):
         raise SystemExit("Commit or restore tracked changes before packaging.")
     manifest = (BUILD / "manifest.json").read_bytes()
-    if manifest != git("show", "HEAD:apps/extension/manifest.json"):
+    if not preview and manifest != git("show", "HEAD:apps/extension/manifest.json"):
         raise SystemExit("Build the checked-out release before packaging.")
     stem = "duolingo-chess-stats-" + loads(manifest)["version"]
+    if preview:
+        stem = "preview/" + stem
     files = {f.relative_to(BUILD).as_posix(): f.read_bytes()
              for f in BUILD.rglob("*") if f.is_file() and not f.is_symlink()}
     # Chrome Web Store rejects the development-only key field. Keep it in the
@@ -48,6 +54,33 @@ def main():
                 *(f"icons/{n}.png" for n in (16, 32, 48, 128))}
     if set(files) != expected:
         raise SystemExit(f"Review changed bundle entries {set(files) ^ expected}")
+    variants = {"": files}
+    for target in ("edge", "firefox"):
+        directory = OUT / target
+        variant = {f.relative_to(directory).as_posix(): f.read_bytes()
+                   for f in directory.rglob("*") if f.is_file() and not f.is_symlink()}
+        config = loads(variant["manifest.json"])
+        if target == "firefox":
+            gecko = config.pop("browser_specific_settings")["gecko"]
+            if not gecko.get("id") or not gecko.get("data_collection_permissions"):
+                raise SystemExit("Missing Firefox signing ID or data disclosure")
+            if config["background"] != {"scripts": ["worker.js"], "type": "module"}:
+                raise SystemExit("Unexpected Firefox background entry")
+            config["background"] = store_manifest["background"]
+            config["minimum_chrome_version"] = store_manifest["minimum_chrome_version"]
+        if config != store_manifest or {**variant, "manifest.json": files["manifest.json"]} != files:
+            raise SystemExit(f"Review unexpected {target} build differences")
+        variants["-" + target] = variant
+
+    (OUT / stem).parent.mkdir(exist_ok=True, parents=True)
+    hashes = "".join(package(stem + suffix + ".zip", items) for suffix, items in variants.items())
+    if not preview:
+        hashes += package(stem + "-source.zip", source_files(stem))
+    (OUT / (stem + "-SHA256SUMS")).write_text(hashes, encoding="utf-8")
+    print(hashes, end="")
+
+
+def source_files(stem):
     source = {}
     for entry in git("ls-tree", "-r", "-z", "HEAD").split(b"\0"):
         if not entry:
@@ -56,10 +89,7 @@ def main():
         if not metadata.startswith("100644 blob "):
             raise SystemExit(f"Review special file {name}")
         source[stem + "/" + name] = git("cat-file", "blob", metadata.split()[2])
-    OUT.mkdir(exist_ok=True)
-    hashes = package(stem + ".zip", files) + package(stem + "-source.zip", source)
-    (OUT / (stem + "-SHA256SUMS")).write_text(hashes, encoding="utf-8")
-    print(hashes, end="")
+    return source
 
 
 if __name__ == "__main__":
